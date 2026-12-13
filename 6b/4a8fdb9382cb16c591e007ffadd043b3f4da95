@@ -1,0 +1,27 @@
+.github/workflows/pre-commit.yml
+  s_a8ee80292efc11::t_16738a879cba05 13
+.gitignore
+  s_a8ee80292efc11::t_d3dc1e6199f96f 127
+DEPLOYMENT.md
+  s_a8ee80292efc11::t_efb982cec91c57 14,46
+deploy/backup.sh
+  s_a8ee80292efc11::t_8590e93d1571c7 31
+docker-compose.override.yml
+  s_a8ee80292efc11::t_881c60deb48066 4,20-21
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6b4a8fdb9382cb16c591e007ffadd043b3f4da95",
+  "prompts": {},
+  "sessions": {
+    "s_a8ee80292efc11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5fd2f533-29fd-4cf7-845d-4ce948f8d8a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gaganpreet Arora <me@gaganpreet.in>"
+    }
+  }
+}
