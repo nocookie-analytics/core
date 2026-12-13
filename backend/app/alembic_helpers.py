@@ -1,14 +1,14 @@
-from typing import List
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 
 def migrate_enum(
     table_name: str,
     column_name: str,
     enum_name: str,
-    old_enums: List[str],
-    new_enums: List[str],
+    old_enums: list[str],
+    new_enums: list[str],
 ):
 
     enum_name_temp = f"{enum_name}_temp"

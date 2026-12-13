@@ -12,11 +12,9 @@ https://github.com/snowplow/referer-parser
 NOTE: Only this module uses the incorrect spelling of referrer i.e. single r instead of two
 """
 
-
-import os
 import json
-
-from urllib.parse import urlparse, parse_qsl
+import os
+from urllib.parse import parse_qsl, urlparse
 
 
 def load_referers(json_file):

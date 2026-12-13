@@ -1,18 +1,15 @@
-from app.tests.utils.user import create_random_user, user_authentication_headers
-from typing import Dict
-import unittest
-
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app import crud
 from app.core.config import settings
 from app.schemas.user import UserCreate
+from app.tests.utils.user import create_random_user, user_authentication_headers
 from app.tests.utils.utils import random_email, random_lower_string
 
 
 def test_get_users_superuser_me(
-    client: TestClient, superuser_token_headers: Dict[str, str]
+    client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
     r = client.get(f"{settings.API_V1_STR}/users/me", headers=superuser_token_headers)
     current_user = r.json()
@@ -23,7 +20,7 @@ def test_get_users_superuser_me(
 
 
 def test_get_users_normal_user_me(
-    client: TestClient, normal_user_token_headers: Dict[str, str]
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     r = client.get(f"{settings.API_V1_STR}/users/me", headers=normal_user_token_headers)
     current_user = r.json()
@@ -36,7 +33,7 @@ def test_get_users_normal_user_me(
 
 
 def test_delete_user_me(
-    db: Session, client: TestClient, normal_user_token_headers: Dict[str, str]
+    db: Session, client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     password = "123456"
     user = create_random_user(db, password=password)
@@ -60,14 +57,11 @@ def test_create_user_new_email(
     username = random_email()
     password = random_lower_string()
     data = {"email": username, "password": password}
-    with unittest.mock.patch(
-        "app.api.api_v1.endpoints.users.create_stripe_customer_for_user"
-    ):
-        r = client.post(
-            f"{settings.API_V1_STR}/users/",
-            headers=superuser_token_headers,
-            json=data,
-        )
+    r = client.post(
+        f"{settings.API_V1_STR}/users/",
+        headers=superuser_token_headers,
+        json=data,
+    )
     assert 200 <= r.status_code < 300
     created_user = r.json()
     user = crud.user.get_by_email(db, email=username)
@@ -114,7 +108,7 @@ def test_create_user_existing_username(
 
 
 def test_create_user_by_normal_user(
-    client: TestClient, normal_user_token_headers: Dict[str, str]
+    client: TestClient, normal_user_token_headers: dict[str, str]
 ) -> None:
     username = random_email()
     password = random_lower_string()

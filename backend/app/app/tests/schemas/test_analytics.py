@@ -1,17 +1,15 @@
-from datetime import date, datetime, timedelta, timezone
-import pytest
-from fastapi.exceptions import HTTPException
+from datetime import UTC, datetime, timedelta
+
 from sqlalchemy.orm.session import Session
 
 from app.models.event import Event, EventType, MetricType
 from app.schemas.analytics import (
+    AggregateStat,
     AvgMetricPerDayStat,
     CustomEventStat,
     IntervalType,
     LiveVisitorStat,
     PageViewsPerDayStat,
-    AggregateStat,
-    AnalyticsType,
     SummaryStat,
 )
 from app.tests.utils.domain import create_random_domain
@@ -63,7 +61,7 @@ class TestPageViewsPerDayStat:
         domain = create_random_domain(db)
         create_random_page_view_event(db, domain=domain, ip_address=mock_ip_address)
         base_query = domain.events.filter(Event.event_type == EventType.page_view)
-        end = datetime.now(tz=timezone.utc)
+        end = datetime.now(tz=UTC)
         start = end - timedelta(days=1)
 
         per_day_data = PageViewsPerDayStat.from_base_query(
@@ -95,7 +93,7 @@ class TestPageViewsPerDayStat:
         domain = create_random_domain(db)
         create_random_page_view_event(db, domain=domain, ip_address=mock_ip_address)
         base_query = domain.events.filter(Event.event_type == EventType.page_view)
-        end = datetime.now(tz=timezone.utc)
+        end = datetime.now(tz=UTC)
         start = end - timedelta(days=1)
 
         per_hour_data = PageViewsPerDayStat.from_base_query(

@@ -1,28 +1,26 @@
-from crypt import mksalt
 from datetime import datetime, timedelta
-from typing import List, Optional
 
+import sqlalchemy
 from arrow.arrow import Arrow
 from fastapi.encoders import jsonable_encoder
-import sqlalchemy
-from sqlalchemy import or_
+from sqlalchemy import or_, text
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.functions import func
 
 from app import crud
+from app.core.config import settings
 from app.crud.base import CRUDBase
 from app.logger import logger
 from app.models.domain import Domain
-from app.models.event import Event
-from app.core.config import settings
 from app.models.user import User
 from app.schemas.domain import DomainCreate, DomainUpdate
+from app.utils.salt import mksalt
 
 
 class CRUDDomain(CRUDBase[Domain, DomainCreate, DomainUpdate]):
     def create_with_owner(
         self, db: Session, *, obj_in: DomainCreate, owner_id: int
-    ) -> Optional[Domain]:
+    ) -> Domain | None:
         obj_in_data = jsonable_encoder(obj_in)
         db_obj = self.model(**obj_in_data, owner_id=owner_id)
         db.add(db_obj)
@@ -35,7 +33,7 @@ class CRUDDomain(CRUDBase[Domain, DomainCreate, DomainUpdate]):
 
     def get_multi_by_owner(
         self, db: Session, *, owner_id: int, skip: int = 0, limit: int = 100
-    ) -> List[Domain]:
+    ) -> list[Domain]:
         return (
             db.query(self.model)
             .filter(Domain.owner_id == owner_id)
@@ -54,8 +52,8 @@ class CRUDDomain(CRUDBase[Domain, DomainCreate, DomainUpdate]):
         )
 
     def get_by_name_check_permission(
-        self, db: Session, name: str, current_user: Optional[User]
-    ) -> Optional[Domain]:
+        self, db: Session, name: str, current_user: User | None
+    ) -> Domain | None:
         obj = (
             db.query(self.model)
             .filter(Domain.domain_name == name, Domain.delete_at.is_(None))
@@ -96,14 +94,15 @@ class CRUDDomain(CRUDBase[Domain, DomainCreate, DomainUpdate]):
             .with_entities(Domain.id)
             .all()
         )
-        domain_ids = tuple(domain_id[0] for domain_id in domain_ids)
+        domain_ids = [domain_id[0] for domain_id in domain_ids]
         if domain_ids:
             db.execute(
-                "delete from event where domain_id in :domain_ids",
+                text("delete from event where domain_id = any(:domain_ids)"),
                 {"domain_ids": domain_ids},
             )
             db.execute(
-                "delete from domain where id in :domain_ids", {"domain_ids": domain_ids}
+                text("delete from domain where id = any(:domain_ids)"),
+                {"domain_ids": domain_ids},
             )
             db.commit()
 

@@ -1,13 +1,12 @@
 from datetime import datetime
-from app.tests.utils.event import create_random_page_view_event
-from app.tests.utils.domain import create_random_domain
-import pytest
-import sqlalchemy
+
 from sqlalchemy.orm import Session
 
 from app import crud, models
 from app.models.domain import Domain
 from app.schemas.domain import DomainCreate, DomainUpdate
+from app.tests.utils.domain import create_random_domain
+from app.tests.utils.event import create_random_page_view_event
 from app.tests.utils.user import create_random_user
 from app.tests.utils.utils import random_lower_string
 
@@ -22,7 +21,7 @@ def test_create_domain(db: Session) -> None:
 
     # Doing it again should fail due to unique constraint on domain name
     assert (
-        crud.domain.create_with_owner(db=db, obj_in=domain_in, owner_id=user.id) == None
+        crud.domain.create_with_owner(db=db, obj_in=domain_in, owner_id=user.id) is None
     )
 
 
@@ -112,10 +111,10 @@ def test_delete_pending_domains(db: Session):
     crud.domain.delete_pending_domains(db)
 
     assert not db.query(models.Event).filter(models.Event.id == event_id).scalar()
-    assert not db.query(models.Domain).get(domain_id)
+    assert not db.get(models.Domain, domain_id)
     # Only domain1 should have been deleted, nothing from other domains
     assert db.query(models.Event).filter(models.Event.id == event2_id).scalar()
-    assert db.query(models.Domain).get(domain2.id)
+    assert db.get(models.Domain, domain2.id)
 
 
 def test_mark_deletion(db: Session):

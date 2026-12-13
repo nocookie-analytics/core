@@ -1,20 +1,21 @@
-from datetime import datetime, timedelta
-from jose import jwt
+from datetime import UTC, datetime, timedelta
+
+import jwt
+
 from app.core.config import settings
-from typing import Optional
 
 
-def verify_password_reset_token(token: str) -> Optional[str]:
+def verify_password_reset_token(token: str) -> str | None:
     try:
         decoded_token = jwt.decode(token, settings.SECRET_KEY, algorithms=["HS256"])
-        return decoded_token["email"]
-    except jwt.JWTError:
+        return decoded_token["sub"]  # the token stores the email as "sub"
+    except jwt.PyJWTError:
         return None
 
 
 def generate_password_reset_token(email: str) -> str:
     delta = timedelta(hours=settings.EMAIL_RESET_TOKEN_EXPIRE_HOURS)
-    now = datetime.utcnow()
+    now = datetime.now(UTC)
     expires = now + delta
     exp = expires.timestamp()
     encoded_jwt = jwt.encode(

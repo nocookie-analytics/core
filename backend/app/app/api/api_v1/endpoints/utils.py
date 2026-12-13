@@ -1,5 +1,5 @@
 import json
-from typing import Any, Dict
+from typing import Any
 
 from fastapi import APIRouter, Depends, Request
 from pydantic.networks import EmailStr
@@ -34,7 +34,7 @@ def test_email(
 def debug_request(
     request: Request,
     current_user: models.User = Depends(deps.get_current_active_superuser),
-) -> Dict:
+) -> dict:
     """
     Debug request
     """

@@ -1,26 +1,25 @@
 from __future__ import annotations
-from app.models.event import DeviceType, ReferrerMediumType
+
 from datetime import datetime
-from typing import List, Optional
 
 import arrow
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
-from app import models
-from app import crud
+from app import crud, models
 from app.api import deps
+from app.models.event import DeviceType, ReferrerMediumType
 from app.schemas.analytics import AnalyticsData, AnalyticsType, IntervalType
 
 router = APIRouter()
 
 
-def get_end_date(end: Optional[datetime] = None) -> arrow.Arrow:
+def get_end_date(end: datetime | None = None) -> arrow.Arrow:
     return arrow.get(end) if end else arrow.now()
 
 
 def get_start_date(
-    end: arrow.Arrow = Depends(get_end_date), start: Optional[datetime] = None
+    end: arrow.Arrow = Depends(get_end_date), start: datetime | None = None
 ) -> arrow.Arrow:
     start_arrow = arrow.get(start) if start else end.shift(months=-1)
     if start_arrow >= end:
@@ -34,7 +33,7 @@ def get_start_date(
 def get_analytics(
     domain_name: str,
     *,
-    include: List[AnalyticsType] = Query(
+    include: list[AnalyticsType] = Query(
         ...,
         description=(
             "To include multiple fields in result use `include=` multiple times, "

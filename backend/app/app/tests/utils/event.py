@@ -1,10 +1,9 @@
-from app.models.domain import Domain
 import uuid
-from typing import Dict, Optional
 
 from sqlalchemy.orm import Session
 
 from app import crud, models
+from app.models.domain import Domain
 from app.models.event import MetricType
 from app.schemas.event import CustomEventCreate, MetricEventCreate, PageViewEventCreate
 
@@ -13,8 +12,8 @@ def create_random_page_view_event(
     db: Session,
     *,
     domain: Domain,
-    ip_address: Optional[str] = None,
-    create_overrides: Dict = None,
+    ip_address: str | None = None,
+    create_overrides: dict = None,
 ) -> models.Event:
     if not create_overrides:
         create_overrides = {}
@@ -35,7 +34,7 @@ def create_random_metric_event(
     db: Session,
     *,
     domain: Domain,
-    create_overrides: Dict = None,
+    create_overrides: dict = None,
 ) -> models.Event:
     if not create_overrides:
         create_overrides = {}
@@ -54,7 +53,7 @@ def create_random_custom_event(
     db: Session,
     *,
     domain: Domain,
-    create_overrides: Dict = None,
+    create_overrides: dict = None,
 ) -> models.Event:
     if not create_overrides:
         create_overrides = {}

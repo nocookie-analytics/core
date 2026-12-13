@@ -1,6 +1,5 @@
-import sys
 import json
-
+import sys
 
 # Usage: python backend/app/data/update-geojson.py custom.json frontend/src/components/data/world.geo.json
 # Input file from https://geojson-maps.ash.ms/

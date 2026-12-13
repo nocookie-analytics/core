@@ -1,18 +1,18 @@
 from datetime import datetime, timedelta
-from typing import Any, Dict, Optional, Union
+from typing import Any
 
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.crud.base import CRUDBase
-from app.models.domain import Domain
 from app.models.user import User
 from app.schemas.user import UserCreate, UserStripeInfoUpdate, UserUpdate
 
 
 class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
-    def get_by_email(self, db: Session, *, email: str) -> Optional[User]:
+    def get_by_email(self, db: Session, *, email: str) -> User | None:
         return (
             db.query(User).filter(User.email == email, User.delete_at.is_(None)).first()
         )
@@ -30,19 +30,19 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
         return db_obj
 
     def update(
-        self, db: Session, *, db_obj: User, obj_in: Union[UserUpdate, Dict[str, Any]]
+        self, db: Session, *, db_obj: User, obj_in: UserUpdate | dict[str, Any]
     ) -> User:
         if isinstance(obj_in, dict):
             update_data = obj_in
         else:
-            update_data = obj_in.dict(exclude_unset=True)
+            update_data = obj_in.model_dump(exclude_unset=True)
         if "password" in update_data and update_data["password"]:
             hashed_password = get_password_hash(update_data["password"])
             del update_data["password"]
             update_data["hashed_password"] = hashed_password
         return super().update(db, db_obj=db_obj, obj_in=update_data)
 
-    def authenticate(self, db: Session, *, email: str, password: str) -> Optional[User]:
+    def authenticate(self, db: Session, *, email: str, password: str) -> User | None:
         user = self.get_by_email(db, email=email)
         if not user:
             return None
@@ -65,7 +65,7 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
     def update_stripe_info(
         self, db: Session, *, user_obj: User, obj_in: UserStripeInfoUpdate
     ):
-        update_data = obj_in.dict(exclude_unset=True)
+        update_data = obj_in.model_dump(exclude_unset=True)
         return super().update(db, db_obj=user_obj, obj_in=update_data)
 
     def delete_pending_users(self, db: Session) -> None:
@@ -75,17 +75,21 @@ class CRUDUser(CRUDBase[User, UserCreate, UserUpdate]):
             .with_entities(User.id)
             .all()
         )
-        user_ids = tuple(user_id[0] for user_id in user_ids)
+        user_ids = [user_id[0] for user_id in user_ids]
         if user_ids:
             db.execute(
-                "delete from event where domain_id in (select id from domain where owner_id in :user_ids)",
+                text(
+                    "delete from event where domain_id in (select id from domain where owner_id = any(:user_ids))"
+                ),
                 {"user_ids": user_ids},
             )
             db.execute(
-                "delete from domain where owner_id in :user_ids", {"user_ids": user_ids}
+                text("delete from domain where owner_id = any(:user_ids)"),
+                {"user_ids": user_ids},
             )
             db.execute(
-                'delete from "user" where id in :user_ids', {"user_ids": user_ids}
+                text('delete from "user" where id = any(:user_ids)'),
+                {"user_ids": user_ids},
             )
             db.commit()
 

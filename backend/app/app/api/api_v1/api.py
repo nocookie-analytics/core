@@ -1,13 +1,13 @@
 from fastapi import APIRouter
 
 from app.api.api_v1.endpoints import (
+    analytics,
+    billing,
     domains,
+    events,
     login,
     users,
     utils,
-    events,
-    analytics,
-    billing,
 )
 
 api_router = APIRouter()

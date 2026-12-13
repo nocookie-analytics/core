@@ -1,14 +1,14 @@
 from datetime import datetime, timedelta
 
-from sqlalchemy.sql.expression import text
-from sqlalchemy.sql.schema import Index
-from app.core.config import settings
-
 from sqlalchemy import Boolean, Column, Integer, String
 from sqlalchemy.orm import relationship
+from sqlalchemy.sql.expression import text
 from sqlalchemy.sql.functions import func
-from sqlalchemy.sql.sqltypes import Date, DateTime, Enum as SQLAlchemyEnum
+from sqlalchemy.sql.schema import Index
+from sqlalchemy.sql.sqltypes import Date, DateTime
+from sqlalchemy.sql.sqltypes import Enum as SQLAlchemyEnum
 
+from app.core.config import settings
 from app.core.products import Plan
 from app.db.base_class import Base
 

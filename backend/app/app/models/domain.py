@@ -1,14 +1,15 @@
 from __future__ import annotations
-from typing import TYPE_CHECKING, List
 
-from crypt import mksalt
-from sqlalchemy import Column, ForeignKey, Integer, String, Boolean
-from sqlalchemy.orm import relationship, Query
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql.functions import func
 from sqlalchemy.sql.schema import Index
 from sqlalchemy.sql.sqltypes import DateTime
 
 from app.db.base_class import Base
+from app.utils.salt import mksalt
 
 if TYPE_CHECKING:
     from .user import User  # noqa: F401
@@ -24,7 +25,7 @@ class Domain(Base):
         DateTime(timezone=True), server_default=func.now(), index=True
     )
 
-    events: Query = relationship("Event", lazy="dynamic")
+    events = relationship("Event", lazy="dynamic")  # a Query when accessed
 
     owner_id = Column(Integer, ForeignKey("user.id"))
     owner: User = relationship("User", back_populates="domains")

@@ -1,60 +1,50 @@
-[tool.poetry]
+[project]
 name = "app"
 version = "0.1.0"
-description = ""
-authors = ["Gaganpreet Arora <me@gaganpreet.in>"]
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "alembic>=1.20.1",
+    "arrow>=1.4.0",
+    "bcrypt>=5.1.0",
+    "click>=8.5.1",
+    "email-validator>=2.4.0",
+    "emails>=1.1.3",
+    "fastapi>=0.168.0",
+    "furl>=2.1.4",
+    "geoip2>=5.4.0",
+    "jinja2>=3.1.6",
+    "psycopg[binary]>=3.3.10",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "pyjwt>=2.15.1",
+    "python-multipart>=0.0.34",
+    "sentry-sdk>=3.1.0",
+    "sqlalchemy>=2.1.10",
+    "stripe>=17.1.0",
+    "tenacity>=9.2.1",
+    "user-agents>=2.2.0",
+    "uvicorn[standard]>=0.56.0",
+]
 
-[tool.poetry.dependencies]
-python = "^3.7"
-uvicorn = "^0.13.4"
-fastapi = "^0.63.0"
-python-multipart = "^0.0.5"
-email-validator = "^1.0.5"
-requests = "^2.25.1"
-passlib = {extras = ["bcrypt"], version = "^1.7.2"}
-tenacity = "^7.0.0"
-pydantic = "^1.8"
-emails = "^0.6"
-gunicorn = "^20.1.0"
-jinja2 = "^2.11.3"
-psycopg2-binary = "^2.8.5"
-alembic = "^1.7.7"
-sqlalchemy = "^1.4.39"
-python-jose = {extras = ["cryptography"], version = "^3.1.0"}
-furl = "^2.1.0"
-user-agents = "^2.2.0"
-geoip2 = "^4.5.0"
-arrow = "^1.0.3"
-pytz = "2019.3"
-fastapi-utils = "^0.2.1"
-click = "7.*"
-sentry-sdk = "^1.1.0"
-stripe = "^2.60.0"
-aiofiles = "^0.8.0"
+[dependency-groups]
+dev = [
+    "coverage>=7.18.0",
+    "httpx2>=2.18.1",
+    "hypothesis>=6.173.2",
+    "ipython>=9.19.1",
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "pytest-vcr>=1.0.2",
+    "requests>=2.34.2",
+    "ruff>=0.17.7",
+    "types-requests>=2.33.0.20261030",
+    "tzdata>=2026.6",
+    "vcrpy>=9.4.2",
+]
 
-[tool.poetry.dev-dependencies]
-mypy = "^0.931"
-black = "^21.12b0"
-isort = "^5.7.0"
-autoflake = "^1.3.1"
-flake8 = "^3.9.0"
-pytest = "^6.2.5"
-sqlalchemy-stubs = "^0.4"
-pytest-cov = "^2.11.1"
-pylint = "^2.13.9"
-ipython = "^7.32.0"
-coverage = {extras = ["toml"], version = "^5.5"}
-hypothesis = "^6.50.1"
-pytest-vcr = "^1.0.2"
-
-[tool.isort]
-multi_line_output = 3
-include_trailing_comma = true
-force_grid_wrap = 0
-line_length = 88
-[build-system]
-requires = ["poetry>=0.12"]
-build-backend = "poetry.masonry.api"
+[tool.uv]
+package = false
 
 [tool.coverage.run]
 source = ["app"]
@@ -62,15 +52,23 @@ source = ["app"]
 [tool.coverage.report]
 fail_under = 85
 
-[tool.pylint.MASTER]
-init-hook='import sys; sys.path.append("backend/app/")'
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+extend-exclude = ["alembic/versions"]
 
-[tool.pylint.'MESSAGES CONTROL']
-disable = [
-    "no-name-in-module", # Already done by mypy
-    "invalid-name",
-    "unsubscriptable-object", # https://github.com/PyCQA/pylint/issues/3882
-    "too-few-public-methods",
-    "missing-class-docstring",
-    "missing-function-docstring"
+[tool.ruff.lint]
+# pycodestyle, pyflakes, isort, pyupgrade
+select = ["E", "F", "I", "UP"]
+ignore = [
+    "E501",  # line length is handled by the formatter
+    "UP046", "UP047",  # PEP 695 generics: not worth the churn
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"app/db/base.py" = ["F401"]  # imports models so Alembic sees them
+"__init__.py" = ["F401"]  # re-exports
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+ignore_missing_imports = true

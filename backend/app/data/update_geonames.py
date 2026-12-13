@@ -1,7 +1,7 @@
 import asyncio
 import csv
-import zipfile
-from io import StringIO, TextIOWrapper
+import shutil
+from io import StringIO
 
 import requests
 from sqlalchemy.orm import Session
@@ -30,9 +30,6 @@ country_field_names = [
     "neighbours",
     "equivalentfipscode",
 ]
-
-import requests
-import shutil
 
 
 def download_file(url, local_filename):

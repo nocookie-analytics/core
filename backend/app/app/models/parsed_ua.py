@@ -1,9 +1,9 @@
 from __future__ import annotations
-from app.models.event import DeviceType
-from typing import Optional, Tuple
+
 from pydantic.main import BaseModel
 from user_agents import parse
 
+from app.models.event import DeviceType
 
 browser_family_map = {
     "Chrome Mobile": "Chrome",
@@ -20,13 +20,13 @@ class ParsedUA(BaseModel):
 
     os_family: str
 
-    device_brand: Optional[str]
+    device_brand: str | None = None
 
-    device_type: Optional[DeviceType]
+    device_type: DeviceType | None = None
     is_bot: bool
 
     @classmethod
-    def parse_version(cls, version: Tuple) -> Tuple:
+    def parse_version(cls, version: tuple) -> tuple:
         return version + (0,) * (2 - len(version))
 
     @classmethod
@@ -34,7 +34,7 @@ class ParsedUA(BaseModel):
         parsed_ua = parse(ua_string)
         browser = parsed_ua.browser
         os_family: str = parsed_ua.os.family
-        device_brand: Optional[str] = parsed_ua.device.brand
+        device_brand: str | None = parsed_ua.device.brand
         if os_family:
             if os_family == "Other" and parsed_ua.is_bot:
                 os_family = "Bot"
@@ -48,7 +48,7 @@ class ParsedUA(BaseModel):
 
         browser_family = browser_family_map.get(browser.family, browser.family)
 
-        device_type: Optional[DeviceType] = None
+        device_type: DeviceType | None = None
         if parsed_ua.is_mobile:
             device_type = DeviceType.MOBILE
         elif parsed_ua.is_pc:
@@ -59,7 +59,7 @@ class ParsedUA(BaseModel):
         return ParsedUA(
             # Browser
             browser_family=browser_family,
-            browser_version_major=cls.parse_version(browser.version)[0],
+            browser_version_major=str(cls.parse_version(browser.version)[0]),
             # OS
             os_family=os_family,
             # Device

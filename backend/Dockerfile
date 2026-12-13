@@ -1,29 +1,31 @@
 # NOTE: Keep steps in this file in sync with the monolith Dockerfile in the root directory
-# Pinned: newer python3.8 tags bundle httpx/httpcore, which break with the locked h11
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8-2022-11-11
+FROM python:3.14-slim-trixie
+
+COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /bin/uv
 
 # Allow installing dev dependencies to run tests
 ARG INSTALL_DEV=false
 
-# For development, Jupyter remote kernel, Hydrogen
-# Using inside the container:
+# For development, Jupyter remote kernel:
 # jupyter lab --ip=0.0.0.0 --allow-root --NotebookApp.custom_display_url=http://127.0.0.1:8888
 ARG INSTALL_JUPYTER=false
 
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH=/opt/venv/bin:$PATH \
+    PYTHONUNBUFFERED=1
+
 WORKDIR /app/
 
-# Install Poetry
-RUN curl -sSL https://install.python-poetry.org | POETRY_HOME=/opt/poetry POETRY_VERSION=1.2.2 python && \
-    cd /usr/local/bin && \
-    ln -s /opt/poetry/bin/poetry && \
-    poetry config virtualenvs.create false
+COPY ./app/pyproject.toml ./app/uv.lock /app/
+RUN if [ "$INSTALL_DEV" = "true" ]; then uv sync --locked --no-install-project; \
+    else uv sync --locked --no-install-project --no-dev; fi
+RUN if [ "$INSTALL_JUPYTER" = "true" ]; then uv pip install jupyterlab; fi
 
-# Copy poetry.lock* in case it doesn't exist in the repo
-COPY ./app/pyproject.toml ./app/poetry.lock* /app/
-
-RUN bash -c "if [ $INSTALL_DEV == 'true' ] ; then poetry install --no-root ; else poetry install --no-root --no-dev ; fi"
-
-RUN bash -c "if [ $INSTALL_JUPYTER == 'true' ] ; then pip install jupyterlab ; fi"
-
+COPY ./start.sh ./start-reload.sh /
 COPY ./app /app
 ENV PYTHONPATH=/app
+
+EXPOSE 80
+CMD ["/start.sh"]

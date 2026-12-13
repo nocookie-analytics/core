@@ -1,13 +1,19 @@
-from datetime import datetime, timedelta
 import string
-from typing import Sequence
+from collections.abc import Sequence
+from datetime import datetime, timedelta
 
 import arrow
-from hypothesis import given
-from hypothesis.extra.pytz import timezones
-from hypothesis.strategies import datetimes, integers, text, timedeltas, uuids
-from pydantic.types import UUID4
 import pytest
+from hypothesis import given
+from hypothesis.strategies import (
+    datetimes,
+    integers,
+    text,
+    timedeltas,
+    timezones,
+    uuids,
+)
+from pydantic.types import UUID4
 from sqlalchemy.orm import Session
 
 from app import crud
@@ -182,7 +188,8 @@ class TestGetAnalytics:
         assert analytics_data.start == start
         assert analytics_data.end == end
         assert len(
-            set(analytics_data.dict(exclude_unset=True).keys()) - set(["start", "end"])
+            set(analytics_data.model_dump(exclude_unset=True).keys())
+            - set(["start", "end"])
         ) == len(fields)
         assert analytics_data.summary
         assert isinstance(analytics_data.browser_families, Sequence)
@@ -197,7 +204,10 @@ def test_get_analytics_from_fields(
     result = crud.event.get_analytics_from_fields(
         db, domain=mock_read_only_domain, fields=[field], start=start, end=end
     )
-    assert len(set(result.dict(exclude_unset=True).keys()) - set(["start", "end"])) == 1
+    assert (
+        len(set(result.model_dump(exclude_unset=True).keys()) - set(["start", "end"]))
+        == 1
+    )
     assert getattr(result, field.value) is not None, field.value
 
 

@@ -1,11 +1,10 @@
-from typing import Dict
-from app.tests.utils.utils import random_lower_string
-from app.tests.utils.user import create_random_user, user_authentication_headers
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.tests.utils.domain import create_random_domain
+from app.tests.utils.user import create_random_user, user_authentication_headers
+from app.tests.utils.utils import random_lower_string
 
 
 def test_create_domain(
@@ -25,7 +24,7 @@ def test_create_domain(
 
 
 def test_update_domain_by_name(
-    client: TestClient, db: Session, normal_user_token_headers: Dict[str, str]
+    client: TestClient, db: Session, normal_user_token_headers: dict[str, str]
 ) -> None:
     password = random_lower_string()
     user = create_random_user(db, password=password)
@@ -53,7 +52,7 @@ def test_update_domain_by_name(
 
 
 def test_get_domain_by_name(
-    client: TestClient, db: Session, normal_user_token_headers: Dict[str, str]
+    client: TestClient, db: Session, normal_user_token_headers: dict[str, str]
 ) -> None:
     password = random_lower_string()
     user = create_random_user(db, password=password)
@@ -79,7 +78,7 @@ def test_get_domain_by_name(
 
 
 def test_delete_domain(
-    client: TestClient, db: Session, normal_user_token_headers: Dict[str, str]
+    client: TestClient, db: Session, normal_user_token_headers: dict[str, str]
 ) -> None:
     password = random_lower_string()
     user = create_random_user(db, password=password)

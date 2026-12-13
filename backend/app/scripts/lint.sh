@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
+set -ex
 
-set -x
-
-mypy app
-black app --check
-isort --recursive --check-only app
-flake8
+ruff check app
+ruff format --check app

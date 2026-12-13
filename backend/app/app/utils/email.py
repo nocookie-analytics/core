@@ -1,7 +1,7 @@
-from datetime import date
 import logging
+from datetime import date
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 import emails
 from emails.template import JinjaTemplate
@@ -97,7 +97,7 @@ def send_email(
     email_to: str,
     subject_template: str = "",
     html_template: str = "",
-    environment: Dict[str, Any] = {},
+    environment: dict[str, Any] = {},
 ) -> None:
     assert settings.EMAILS_ENABLED, "no provided configuration for email variables"
     message = emails.Message(

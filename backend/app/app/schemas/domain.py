@@ -1,12 +1,11 @@
-from datetime import datetime
-from typing import Optional
+from pydantic import BaseModel, ConfigDict
 
-from pydantic import BaseModel
+from app.schemas.types import IsoDatetime
 
 
 # Shared properties
 class DomainBase(BaseModel):
-    domain_name: Optional[str] = None
+    domain_name: str | None = None
     public: bool = False
 
 
@@ -26,14 +25,12 @@ class DomainInDBBase(DomainBase):
     domain_name: str
     public: bool
     owner_id: int
-
-    class Config:
-        orm_mode = True
+    model_config = ConfigDict(from_attributes=True)
 
 
 # Properties to return to client
 class Domain(DomainInDBBase):
-    delete_at: Optional[datetime]
+    delete_at: IsoDatetime | None = None
 
 
 # Properties properties stored in DB

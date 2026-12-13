@@ -126,10 +126,10 @@ def test_delete_pending_users(db: Session):
 
     crud.user.delete_pending_users(db)
 
-    assert not db.query(Domain).get(domain_id)
-    assert not db.query(User).get(user_id)
+    assert not db.get(Domain, domain_id)
+    assert not db.get(User, user_id)
     assert not db.query(Event).filter(Event.id == event_id).scalar()
 
     assert db.query(Event).filter(Event.id == event2_id).scalar()
-    assert db.query(Domain).get(domain2.id)
-    assert db.query(User).get(user2.id)
+    assert db.get(Domain, domain2.id)
+    assert db.get(User, user2.id)

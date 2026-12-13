@@ -20,20 +20,23 @@ ENV VUE_APP_ENV=${FRONTEND_ENV}
 RUN NODE_ENV=production yarn build
 
 
-# Pinned: newer python3.8 tags bundle httpx/httpcore, which break with the locked h11
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8-2022-11-11
+FROM python:3.14-slim-trixie
+
+COPY --from=ghcr.io/astral-sh/uv:0.12 /uv /bin/uv
+
+ENV UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PATH=/opt/venv/bin:$PATH \
+    PYTHONUNBUFFERED=1
 
 WORKDIR /app/
 
-RUN curl -sSL https://install.python-poetry.org | POETRY_HOME=/opt/poetry POETRY_VERSION=1.2.2 python && \
-    cd /usr/local/bin && \
-    ln -s /opt/poetry/bin/poetry && \
-    poetry config virtualenvs.create false
+COPY ./backend/app/pyproject.toml ./backend/app/uv.lock /app/
 
-COPY ./backend/app/pyproject.toml ./backend/app/poetry.lock* /app/
+RUN uv sync --locked --no-install-project --no-dev
 
-RUN poetry install --no-root --no-dev
-
+COPY ./backend/start.sh ./backend/start-reload.sh /
 COPY ./backend/app /app
 
 COPY --from=frontend-build-stage /app/dist /app/assets
@@ -41,3 +44,6 @@ COPY --from=frontend-build-stage /app/dist /app/assets
 COPY --from=tracker-build-stage /usr/share/nginx/html/latest.js /app/assets
 
 ENV PYTHONPATH=/app
+
+EXPOSE 80
+CMD ["/start.sh"]

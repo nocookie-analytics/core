@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import NUMERIC, Column, ForeignKey, Integer, String
-from sqlalchemy.orm import relationship
+from sqlalchemy import Column, String
 
 from app.db.base_class import Base
 
