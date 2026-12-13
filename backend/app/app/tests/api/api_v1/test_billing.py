@@ -1,5 +1,5 @@
-from typing import Dict
 from unittest.mock import patch
+
 from starlette.testclient import TestClient
 
 from app.core.config import settings
@@ -10,7 +10,7 @@ def test_get_portal_url_no_auth(client: TestClient) -> None:
     assert resp.status_code == 401
 
 
-def test_get_portal_url(client: TestClient, normal_user_token_headers: Dict) -> None:
+def test_get_portal_url(client: TestClient, normal_user_token_headers: dict) -> None:
     portal_url = "https://example.com"
     with patch(
         "app.api.api_v1.endpoints.billing.get_portal_session_url",

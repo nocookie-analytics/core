@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any
 
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException
 from fastapi.encoders import jsonable_encoder
@@ -9,12 +9,11 @@ from app import crud, models, schemas
 from app.api import deps
 from app.core.config import settings
 from app.utils.email import send_new_account_email
-from app.utils.stripe_helpers import create_stripe_customer_for_user
 
 router = APIRouter()
 
 
-@router.get("/", response_model=List[schemas.UserForAdmin], include_in_schema=False)
+@router.get("/", response_model=list[schemas.UserForAdmin], include_in_schema=False)
 def read_users(
     db: Session = Depends(deps.get_db),
     skip: int = 0,

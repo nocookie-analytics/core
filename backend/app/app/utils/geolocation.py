@@ -1,5 +1,3 @@
-from typing import Optional, Union
-
 from geoip2.database import Reader
 from geoip2.errors import AddressNotFoundError
 from geoip2.models import Country
@@ -10,9 +8,7 @@ from app.core.config import settings
 from app.logger import logger
 
 
-def get_ip_gelocation(
-    ip_address: Optional[Union[IPvAnyAddress, str]]
-) -> Optional[Country]:
+def get_ip_gelocation(ip_address: IPvAnyAddress | str | None) -> Country | None:
     if not ip_address:
         return None
     if isinstance(ip_address, IPvAnyAddress):

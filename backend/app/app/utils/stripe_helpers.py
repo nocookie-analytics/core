@@ -1,14 +1,14 @@
-from typing import Any, Dict, List, Tuple, Union
+from typing import Any
+
+import stripe
 from sqlalchemy.orm.session import Session
 from starlette.datastructures import URL, URLPath
-from starlette.requests import Request
-from app.core.config import settings
 
 from app import crud
+from app.core.config import settings
 from app.core.products import Plan
 from app.models.user import User
 from app.schemas.user import UserStripeInfoUpdate
-import stripe
 
 
 def create_stripe_customer_for_user(db: Session, user_obj: User) -> None:
@@ -34,7 +34,7 @@ def create_stripe_customer_for_user(db: Session, user_obj: User) -> None:
     crud.user.update_stripe_info(db, user_obj=user_obj, obj_in=stripe_info_update)
 
 
-def get_stripe_subscriptions_for_user(user_obj: User) -> List:
+def get_stripe_subscriptions_for_user(user_obj: User) -> list:
     subscriptions = stripe.Subscription.list(customer=user_obj.stripe_customer_id)
     return subscriptions.data
 
@@ -52,7 +52,7 @@ def get_user_from_stripe_customer_id(db: Session, customer_id: str) -> User:
     return db.query(User).filter(User.stripe_customer_id == customer_id).scalar()
 
 
-def get_stripe_prices() -> Dict[Plan, str]:
+def get_stripe_prices() -> dict[Plan, str]:
     price_list = stripe.Price.list(lookup_keys=[e.value for e in Plan])
     price_map = {
         Plan(price_object.lookup_key): price_object.id
@@ -61,7 +61,7 @@ def get_stripe_prices() -> Dict[Plan, str]:
     return price_map
 
 
-def create_checkout_session(base_url: Union[str, URL], plan: Plan, user: User) -> str:
+def create_checkout_session(base_url: str | URL, plan: Plan, user: User) -> str:
     """Get a URL for a checkout session"""
     cancel_url = URLPath("/main/transaction/cancelled").make_absolute_url(base_url)
     success_url = URLPath("/main/transaction/success").make_absolute_url(base_url)
@@ -84,7 +84,7 @@ def create_checkout_session(base_url: Union[str, URL], plan: Plan, user: User) -
     return session.url
 
 
-def get_portal_session_url(base_url: Union[str, URL], user: User) -> str:
+def get_portal_session_url(base_url: str | URL, user: User) -> str:
     return_url = URLPath("/main/").make_absolute_url(base_url)
     session = stripe.billing_portal.Session.create(
         customer=user.stripe_customer_id,
@@ -93,7 +93,7 @@ def get_portal_session_url(base_url: Union[str, URL], user: User) -> str:
     return session.url
 
 
-def verify_webhook(body, signature) -> Tuple[str, Any]:
+def verify_webhook(body, signature) -> tuple[str, Any]:
     webhook_secret = settings.STRIPE_WEBHOOK_SECRET
     try:
         event = stripe.Webhook.construct_event(

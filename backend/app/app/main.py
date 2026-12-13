@@ -1,23 +1,52 @@
-from datetime import datetime
-import sentry_sdk
+import asyncio
 import socket
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from datetime import datetime
 
+import sentry_sdk
 from fastapi import FastAPI
+from fastapi.concurrency import run_in_threadpool
 from fastapi.staticfiles import StaticFiles
-from fastapi_utils.openapi import simplify_operation_ids
-from fastapi_utils.tasks import repeat_every
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import FileResponse
 from uvicorn.middleware.proxy_headers import ProxyHeadersMiddleware
 
-from app.logger import logger
 from app.api.api_v1.api import api_router
-from app.api.api_v1.docs import docs_router, description
+from app.api.api_v1.docs import description, docs_router
 from app.core.config import settings
+from app.logger import logger
+
+
+async def repeat_every(seconds: int, func: Callable[[], None]) -> None:
+    """Run a blocking function every `seconds` (first run after one interval).
+
+    Errors are logged and the loop continues.
+    """
+    while True:
+        await asyncio.sleep(seconds)
+        try:
+            await run_in_threadpool(func)
+        except Exception:
+            logger.exception("Periodic task %s failed", func.__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    tasks = [
+        asyncio.create_task(repeat_every(60 * 15, update_salts)),
+        asyncio.create_task(repeat_every(60 * 60, delete_pending_objects)),
+    ]
+    yield
+    for task in tasks:
+        task.cancel()
 
 
 app = FastAPI(
+    lifespan=lifespan,
+    # Operation IDs are the route function names: the frontend's generated client relies on them
+    generate_unique_id_function=lambda route: route.name,
     title=settings.PROJECT_NAME,
     openapi_url=f"{settings.API_V1_STR}/openapi.json",
     description=description,
@@ -47,11 +76,10 @@ if settings.BACKEND_CORS_ORIGINS:
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.include_router(docs_router)
 
-simplify_operation_ids(app)
 
 if settings.SENTRY_DSN:
     sentry_sdk.init(
-        settings.SENTRY_DSN,
+        dsn=settings.SENTRY_DSN,
         # Set traces_sample_rate to 1.0 to capture 100%
         # of transactions for performance monitoring.
         # We recommend adjusting this value in production.
@@ -59,8 +87,6 @@ if settings.SENTRY_DSN:
     )
 
 
-@app.on_event("startup")
-@repeat_every(seconds=60 * 15, wait_first=True, logger=logger)
 def update_salts() -> None:
     from app import crud
     from app.db.session import SessionLocal
@@ -78,8 +104,6 @@ def update_salts() -> None:
     logger.info("Finished at %s", datetime.now())
 
 
-@app.on_event("startup")
-@repeat_every(seconds=60 * 60, wait_first=True, logger=logger)
 def delete_pending_objects() -> None:
     from app import crud
     from app.db.session import SessionLocal

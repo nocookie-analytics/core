@@ -1,9 +1,9 @@
-from typing import Generator, Optional
+from collections.abc import Generator
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from furl import furl
-from jose import jwt
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
@@ -27,7 +27,7 @@ def get_db() -> Generator:
 
 def get_current_user(
     db: Session = Depends(get_db), token: str = Depends(reusable_oauth2)
-) -> Optional[models.User]:
+) -> models.User | None:
     if not token:
         return None
     try:
@@ -35,7 +35,7 @@ def get_current_user(
             token, settings.SECRET_KEY, algorithms=[security.ALGORITHM]
         )
         token_data = schemas.TokenPayload(**payload)
-    except (jwt.JWTError, ValidationError):
+    except jwt.PyJWTError, ValidationError:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Could not validate credentials",
@@ -66,7 +66,7 @@ def get_current_active_user(
 
 def get_current_active_superuser(
     current_user: models.User = Depends(get_current_user),
-) -> Optional[models.User]:
+) -> models.User | None:
     if not (current_user and crud.user.is_superuser(current_user)):
         raise HTTPException(
             status_code=400, detail="The user doesn't have enough privileges"

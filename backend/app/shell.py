@@ -1,6 +1,7 @@
-from app.models import *
-from app.api.deps import get_db
 from IPython.terminal import embed
+
+from app.api.deps import get_db
+from app.models import *  # noqa: F403  (interactive shell convenience)
 
 if __name__ == "__main__":
     terminal = embed.InteractiveShellEmbed()

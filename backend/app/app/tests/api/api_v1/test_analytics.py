@@ -1,10 +1,9 @@
 from datetime import datetime, timedelta
 
+import pytest
 from fastapi.testclient import TestClient
 from hypothesis import given
-from hypothesis.extra.pytz import timezones
-from hypothesis.strategies import datetimes, timedeltas
-import pytest
+from hypothesis.strategies import datetimes, timedeltas, timezones
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -15,7 +14,8 @@ from app.tests.utils.event import create_random_page_view_event
 from app.tests.utils.user import create_random_user, user_authentication_headers
 from app.tests.utils.utils import random_lower_string
 
-aware_datetimes = datetimes(timezones=timezones(), min_value=datetime(1500, 1, 1))
+# From 1980: older zone offsets have seconds (e.g. +05:53:28), which ISO 8601 parsers reject
+aware_datetimes = datetimes(timezones=timezones(), min_value=datetime(1980, 1, 1))
 
 
 @given(

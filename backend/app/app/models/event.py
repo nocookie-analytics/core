@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TYPE_CHECKING, Tuple
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     NUMERIC,
@@ -15,11 +15,11 @@ from sqlalchemy import (
     String,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB, UUID, ENUM
+from sqlalchemy.dialects.postgresql import ENUM, JSONB, UUID
 from sqlalchemy.dialects.postgresql.base import INTERVAL
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql.expression import and_, text
-from sqlalchemy.sql.sqltypes import Enum as SQLAlchemyEnum, Interval
+from sqlalchemy.sql.sqltypes import Enum as SQLAlchemyEnum
 
 from app.db.base_class import Base
 
@@ -77,10 +77,12 @@ DeviceTypeEnum = SQLAlchemyEnum(
 class Event(Base):
     timestamp = Column(DateTime(timezone=True), server_default=func.now())
     id = Column(Integer, autoincrement=True)
-    page_view_id = Column(UUID, nullable=False)
+    page_view_id = Column(
+        UUID(as_uuid=False), nullable=False
+    )  # str, as in SQLAlchemy 1.x
 
     domain_id = Column(Integer, ForeignKey("domain.id", name="fk_event_domain_id"))
-    domain: Domain = relationship("Domain")  # type: ignore
+    domain: Domain = relationship("Domain", overlaps="events")  # type: ignore
     visitor_fingerprint = Column(String)
 
     event_type = Column(EventTypeEnum, nullable=False)
@@ -159,7 +161,7 @@ class Event(Base):
         postgresql_where=seconds_since_last_visit > text("interval '0'"),
     )
 
-    __table_args__: Tuple = (
+    __table_args__: tuple = (
         Index(
             "ix_visitor_fingerprint",
             domain_id,

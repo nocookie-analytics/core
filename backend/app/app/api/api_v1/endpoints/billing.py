@@ -1,11 +1,10 @@
 from datetime import datetime
-from typing import Optional
 
+import stripe
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from starlette.background import BackgroundTasks
 from starlette.requests import Request
-import stripe
 
 from app import crud, models, schemas
 from app.api import deps
@@ -73,7 +72,7 @@ async def webhook_received(
         ):
             stripe_subscription = stripe.Subscription.retrieve(subscription)
             stripe_subscription_price_id = stripe_subscription.plan.id
-            plan: Optional[Plan] = None
+            plan: Plan | None = None
             for plan, price in get_stripe_prices().items():
                 if price == stripe_subscription_price_id:
                     break
@@ -105,6 +104,6 @@ async def webhook_received(
         # customer portal to update their payment information.
         logger.warning(data)
     else:
-        logger.warning("Unhandled event type {}".format(event_type))
+        logger.warning(f"Unhandled event type {event_type}")
 
     return {"status": "success"}

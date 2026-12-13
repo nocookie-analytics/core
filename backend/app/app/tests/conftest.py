@@ -1,31 +1,32 @@
 """
 isort:skip_file
 """
-import socket
+
 import os
+import socket
 
 # We override the env before doing any other imports
 os.environ["POSTGRES_DB"] = "apptest"
 
-from typing import Dict, Generator
-from starlette.datastructures import Address
-from starlette.requests import Request
-
-from app.models.location import Country
-from app.utils.geolocation import get_ip_gelocation
+from collections.abc import Generator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
+from starlette.datastructures import Address
+from starlette.requests import Request
 
 from app.core.config import settings
 from app.db.base_class import Base  # noqa
 from app.db.init_db import init_db
 from app.db.session import SessionLocal, engine
 from app.main import app
+from app.models.location import Country
+from app.tests.utils.domain import create_random_domain
 from app.tests.utils.user import authentication_token_from_email
 from app.tests.utils.utils import get_superuser_token_headers
-from app.tests.utils.domain import create_random_domain
+from app.utils.geolocation import get_ip_gelocation
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -38,7 +39,7 @@ def db(request) -> Generator:
     Base.metadata.create_all(bind=engine)
     init_db(session)
     if settings.USE_TIMESCALEDB:
-        session.execute("SELECT create_hypertable('event', 'timestamp')")
+        session.execute(text("SELECT create_hypertable('event', 'timestamp')"))
 
     def teardown():
         session.rollback()
@@ -62,12 +63,12 @@ def client() -> Generator:
 
 
 @pytest.fixture(scope="module")
-def superuser_token_headers(client: TestClient) -> Dict[str, str]:
+def superuser_token_headers(client: TestClient) -> dict[str, str]:
     return get_superuser_token_headers(client)
 
 
 @pytest.fixture(scope="module")
-def normal_user_token_headers(client: TestClient, db: Session) -> Dict[str, str]:
+def normal_user_token_headers(client: TestClient, db: Session) -> dict[str, str]:
     return authentication_token_from_email(
         client=client, email=settings.EMAIL_TEST_USER, db=db
     )

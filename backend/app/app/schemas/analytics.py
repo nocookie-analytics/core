@@ -1,11 +1,19 @@
 from __future__ import annotations
+
 import datetime
 from enum import Enum
-from typing import List, Optional, Union
+from typing import Annotated
 
 import arrow
-from pydantic import BaseModel
-from sqlalchemy import Date, DateTime, cast, column, func
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    PlainSerializer,
+    PlainValidator,
+    WithJsonSchema,
+)
+from sqlalchemy import cast, column, func
+from sqlalchemy.dialects.postgresql import INTERVAL, distinct_on
 from sqlalchemy.orm import Query
 from sqlalchemy.orm.session import Session
 from sqlalchemy.sql import desc
@@ -13,8 +21,8 @@ from sqlalchemy.sql.expression import text
 from sqlalchemy.sql.schema import Column
 
 from app.core.config import settings
-from app.models.domain import Domain
 from app.models.event import Event, MetricType
+from app.schemas.types import IsoDatetime
 
 
 class AnalyticsType(Enum):
@@ -48,21 +56,19 @@ class IntervalType(Enum):
     HOUR = "hour"
 
 
-class PydanticArrow(datetime.datetime):
-    # https://github.com/tiangolo/fastapi/issues/1285
-    @classmethod
-    def __get_validators__(cls):
-        yield cls.validate
-
-    @classmethod
-    def validate(cls, v):
-        return arrow.get(v)
+# Arrow timestamps, serialised with isoformat() (e.g. 2026-12-13T00:00:00+00:00)
+PydanticArrow = Annotated[
+    arrow.Arrow,
+    PlainValidator(lambda v: arrow.get(v)),
+    PlainSerializer(lambda a: a.isoformat(), return_type=str),
+    WithJsonSchema({"type": "string", "format": "date-time"}),
+]
 
 
 class AggregateStat(BaseModel):
     total_visits: int
     visitors: int
-    value: Union[str, Enum]
+    value: str | Enum
 
     @staticmethod
     def from_base_query(
@@ -71,7 +77,7 @@ class AggregateStat(BaseModel):
         group_limit: int,
         *,
         filter_none: bool = False,
-    ) -> List[AggregateStat]:
+    ) -> list[AggregateStat]:
         query = (
             base_query.group_by(group_by_column)
             .with_entities(
@@ -99,7 +105,7 @@ class CustomEventStat(BaseModel):
     @staticmethod
     def from_base_query(
         base_query: Query,
-    ) -> List[CustomEventStat]:
+    ) -> list[CustomEventStat]:
         # TODO: This might be better written as a self inner join
         query = (
             base_query.with_entities(Event.event_name, func.sum(Event.event_value))
@@ -113,7 +119,7 @@ class CustomEventStat(BaseModel):
 class PageViewsPerDayStat(BaseModel):
     total_visits: int
     visitors: int
-    date: datetime.datetime
+    date: IsoDatetime
 
     @staticmethod
     def from_base_query(
@@ -121,7 +127,7 @@ class PageViewsPerDayStat(BaseModel):
         start: datetime.datetime,
         end: datetime.datetime,
         interval: IntervalType,
-    ) -> List[PageViewsPerDayStat]:
+    ) -> list[PageViewsPerDayStat]:
         from app.utils.db import time_bucket_gapfill
 
         if settings.USE_TIMESCALEDB:
@@ -129,7 +135,8 @@ class PageViewsPerDayStat(BaseModel):
             date_column = func.time_bucket_gapfill(
                 # Pass full timestamps, not dates: finish is exclusive, so end.date()
                 # (midnight) would drop the current day/hours when they have no data
-                interval_text,
+                # psycopg 3 binds parameters server-side: cast so Postgres knows the type
+                cast(interval_text, INTERVAL),
                 Event.timestamp,
                 start,
                 end,
@@ -171,7 +178,7 @@ class PageViewsPerDayStat(BaseModel):
 
 class AvgMetricPerDayStat(BaseModel):
     value: float
-    date: datetime.datetime
+    date: IsoDatetime
 
     @staticmethod
     def from_base_query(
@@ -179,12 +186,12 @@ class AvgMetricPerDayStat(BaseModel):
         metric_name: MetricType,
         start: datetime.datetime,
         end: datetime.datetime,
-    ) -> List[AvgMetricPerDayStat]:
+    ) -> list[AvgMetricPerDayStat]:
         from app.utils.db import time_bucket_gapfill
 
         if settings.USE_TIMESCALEDB:
             date_column = func.time_bucket_gapfill(
-                "1 day",
+                cast("1 day", INTERVAL),
                 Event.timestamp,
                 start,
                 end,  # timestamps: see PageViewsPerDayStat
@@ -235,7 +242,7 @@ class LiveVisitorStat:
 
 class SummaryStat(BaseModel):
     total_visits: int
-    bounce_rate: Optional[int]
+    bounce_rate: int | None = None
     average_page_visit_time_seconds: float
     average_session_time_seconds: float
     visitors: int
@@ -244,8 +251,7 @@ class SummaryStat(BaseModel):
     def _get_average_session_time(db: Session, base_query: Query) -> float:
         session_length = (Event.timestamp - Event.session_start).label("session_length")
         stmt = (
-            base_query.distinct(Event.visitor_fingerprint)
-            .distinct(Event.session_start)
+            base_query.ext(distinct_on(Event.visitor_fingerprint, Event.session_start))
             .filter(Event.session_start.isnot(None))
             .with_entities(session_length)
             .order_by(
@@ -294,10 +300,12 @@ class SummaryStat(BaseModel):
         if total_visitors > 0:
             single_visit_visitors = SummaryStat._get_single_visit_visitors(base_query)
             multiple_visit_visitors = total_visitors - single_visit_visitors
-            bounce_rate = (
+            # truncated to an int, as Pydantic v1 did
+            bounce_rate = int(
                 single_visit_visitors
                 / (single_visit_visitors + multiple_visit_visitors)
-            ) * 100
+                * 100
+            )
         return SummaryStat(
             total_visits=total_visits,
             visitors=total_visitors,
@@ -314,32 +322,30 @@ class SummaryStat(BaseModel):
 class AnalyticsData(BaseModel):
     start: PydanticArrow
     end: PydanticArrow
-    pages: Optional[List[AggregateStat]]
-    live_visitors: Optional[int]
-    summary: Optional[SummaryStat]
-    summary_previous_interval: Optional[SummaryStat]
+    pages: list[AggregateStat] | None = None
+    live_visitors: int | None = None
+    summary: SummaryStat | None = None
+    summary_previous_interval: SummaryStat | None = None
 
-    lcp_per_day: Optional[List[AvgMetricPerDayStat]]
-    cls_per_day: Optional[List[AvgMetricPerDayStat]]
-    fp_per_day: Optional[List[AvgMetricPerDayStat]]
-    fid_per_day: Optional[List[AvgMetricPerDayStat]]
+    lcp_per_day: list[AvgMetricPerDayStat] | None = None
+    cls_per_day: list[AvgMetricPerDayStat] | None = None
+    fp_per_day: list[AvgMetricPerDayStat] | None = None
+    fid_per_day: list[AvgMetricPerDayStat] | None = None
 
-    pageviews_per_day: Optional[List[PageViewsPerDayStat]]
+    pageviews_per_day: list[PageViewsPerDayStat] | None = None
 
-    browser_families: Optional[List[AggregateStat]]
-    countries: Optional[List[AggregateStat]]
-    screen_sizes: Optional[List[AggregateStat]]
-    os_families: Optional[List[AggregateStat]]
-    device_brands: Optional[List[AggregateStat]]
-    device_types: Optional[List[AggregateStat]]
-    referrer_mediums: Optional[List[AggregateStat]]
-    referrer_names: Optional[List[AggregateStat]]
-    utm_sources: Optional[List[AggregateStat]]
-    utm_mediums: Optional[List[AggregateStat]]
-    utm_campaigns: Optional[List[AggregateStat]]
-    utm_terms: Optional[List[AggregateStat]]
-    utm_contents: Optional[List[AggregateStat]]
-    custom_events: Optional[List[CustomEventStat]]
-
-    class Config:
-        json_encoders = {arrow.Arrow: lambda obj: obj.isoformat()}
+    browser_families: list[AggregateStat] | None = None
+    countries: list[AggregateStat] | None = None
+    screen_sizes: list[AggregateStat] | None = None
+    os_families: list[AggregateStat] | None = None
+    device_brands: list[AggregateStat] | None = None
+    device_types: list[AggregateStat] | None = None
+    referrer_mediums: list[AggregateStat] | None = None
+    referrer_names: list[AggregateStat] | None = None
+    utm_sources: list[AggregateStat] | None = None
+    utm_mediums: list[AggregateStat] | None = None
+    utm_campaigns: list[AggregateStat] | None = None
+    utm_terms: list[AggregateStat] | None = None
+    utm_contents: list[AggregateStat] | None = None
+    custom_events: list[CustomEventStat] | None = None
+    model_config = ConfigDict(arbitrary_types_allowed=True)

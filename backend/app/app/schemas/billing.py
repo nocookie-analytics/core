@@ -1,6 +1,5 @@
-from pydantic.main import BaseModel
-from pydantic.networks import HttpUrl
+from pydantic import BaseModel
 
 
 class StripeLink(BaseModel):
-    url: HttpUrl
+    url: str  # from Stripe; HttpUrl in Pydantic v2 would append "/" to bare hosts

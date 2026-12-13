@@ -1,0 +1,5 @@
+app/.venv
+app/.mypy_cache
+app/.ruff_cache
+app/.pytest_cache
+**/__pycache__

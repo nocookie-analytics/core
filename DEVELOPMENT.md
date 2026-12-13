@@ -4,7 +4,7 @@
 
 * [Docker](https://www.docker.com/).
 * [Docker Compose](https://docs.docker.com/compose/install/).
-* [Poetry](https://python-poetry.org/) for Python package and environment management.
+* [uv](https://docs.astral.sh/uv/) for Python (3.14), packages and the virtual environment.
 
 ## Frontend Requirements
 
@@ -51,21 +51,18 @@ If your Docker is not running in `localhost` (the URLs above wouldn't work) chec
 
 ### General workflow
 
-By default, the dependencies are managed with [Poetry](https://python-poetry.org/), go there and install it.
-
-From `./backend/app/` you can install all the dependencies with:
-
-```console
-$ poetry install
-```
-
-Then you can start a shell session with the new environment with:
+Dependencies are managed with [uv](https://docs.astral.sh/uv/). From `./backend/app/` install everything
+(uv also fetches Python 3.14 if needed) into `./backend/app/.venv`:
 
 ```console
-$ poetry shell
+$ uv sync
 ```
 
-Next, open your editor at `./backend/app/` (instead of the project root: `./`), so that you see an `./app/` directory with your code inside. That way, your editor will be able to find all the imports, etc. Make sure your editor uses the environment you just created with Poetry.
+Add a package with `uv add <package>` (or `uv add --dev <package>`), and upgrade with `uv lock --upgrade`.
+Lint and format with [ruff](https://docs.astral.sh/ruff/): `uv run ruff check --fix app && uv run ruff format app`
+(also run by pre-commit).
+
+Next, open your editor at `./backend/app/` (instead of the project root: `./`), so that you see an `./app/` directory with your code inside. That way, your editor will be able to find all the imports, etc. Make sure your editor uses `./backend/app/.venv`.
 
 Modify or add SQLAlchemy models in `./backend/app/app/models/`, Pydantic schemas in `./backend/app/app/schemas/`, API endpoints in `./backend/app/app/api/`, CRUD (Create, Read, Update, Delete) utils in `./backend/app/app/crud/`. The easiest might be to copy the ones for Items (models, endpoints, and CRUD utils) and update them to your needs.
 
@@ -421,11 +418,11 @@ Backend: http://localhost/api/
 Automatic Interactive Docs (Swagger UI): https://localhost/docs
 
 
-## Resolve poetry.lock conflicts
+## Resolve uv.lock conflicts
 
-https://github.com/python-poetry/poetry/issues/496#issuecomment-738680177
+Take either side, then regenerate the lock file from `pyproject.toml`:
 
 ```
-git restore --staged --worktree backend/app/poetry.lock
-poetry lock --no-update
+git checkout --theirs backend/app/uv.lock
+cd backend/app && uv lock
 ```

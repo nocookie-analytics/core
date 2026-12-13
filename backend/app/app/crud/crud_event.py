@@ -1,5 +1,4 @@
 from hashlib import sha3_256
-from typing import Dict, List, Optional, Type, Union
 
 from arrow.arrow import Arrow
 from fastapi.exceptions import HTTPException
@@ -45,7 +44,7 @@ from app.utils.referer_parser import Referer
 
 class CRUDEvent(CRUDBase[Event, EventCreate, EventUpdate]):
     @staticmethod
-    def _get_url_components(url: str) -> Dict:
+    def _get_url_components(url: str) -> dict:
         furled_url = furl(url)
         path = str(furled_url.path) or "/"
         url_params = {}
@@ -76,9 +75,9 @@ class CRUDEvent(CRUDBase[Event, EventCreate, EventUpdate]):
 
     @staticmethod
     def _get_referrer_info(
-        ref_url: Optional[str],
-        curr_url: Optional[str] = None,
-        override_ref: Optional[str] = None,
+        ref_url: str | None,
+        curr_url: str | None = None,
+        override_ref: str | None = None,
     ):
         if override_ref is not None:
             return {
@@ -106,16 +105,16 @@ class CRUDEvent(CRUDBase[Event, EventCreate, EventUpdate]):
         }
 
     @staticmethod
-    def _get_parsed_ua(ua_string: str) -> Dict:
+    def _get_parsed_ua(ua_string: str) -> dict:
         if ua_string:
-            return ParsedUA.from_ua_string(ua_string).dict()
+            return ParsedUA.from_ua_string(ua_string).model_dump()
         return {}
 
     @staticmethod
     def _get_geolocation_info(
         ip_address: str,
-    ) -> Dict[str, Optional[Union[int, str]]]:
-        data: Dict[str, Optional[Union[str, int]]] = {}
+    ) -> dict[str, int | str | None]:
+        data: dict[str, str | int | None] = {}
         if ip_address:
             geolocation = get_ip_gelocation(ip_address)
             if not geolocation:
@@ -178,7 +177,7 @@ class CRUDEvent(CRUDBase[Event, EventCreate, EventUpdate]):
 
     def build_db_obj(self, event_in: EventCreate, db: Session, domain: Domain) -> Event:
         obj_in_data = {
-            **event_in.dict(),
+            **event_in.model_dump(),
             "page_view_id": event_in.page_view_id.hex,
         }
         if event_in.event_type == EventType.page_view:
@@ -215,7 +214,7 @@ class CRUDEvent(CRUDBase[Event, EventCreate, EventUpdate]):
         self,
         db: Session,
         *,
-        obj_in: Union[PageViewEventCreate, CustomEventCreate, MetricEventCreate],
+        obj_in: PageViewEventCreate | CustomEventCreate | MetricEventCreate,
         domain: Domain,
     ) -> Event:
         """
@@ -231,7 +230,7 @@ class CRUDEvent(CRUDBase[Event, EventCreate, EventUpdate]):
         self,
         db: Session,
         *,
-        fields: List[AnalyticsType],
+        fields: list[AnalyticsType],
         start: Arrow,
         end: Arrow,
         domain: Domain,
