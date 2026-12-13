@@ -1,7 +1,9 @@
 import Vue from 'vue';
 import Vuetify from 'vuetify/lib';
+import { mdiDiscord } from './legacy-icons';
 
 Vue.use(Vuetify);
+
 
 const appColors = {
   newOrleans: '#edd693',
@@ -36,7 +38,6 @@ import {
   mdiFileDocumentOutline,
   mdiGithub,
   mdiTwitter,
-  mdiDiscord,
 } from '@mdi/js';
 
 export default new Vuetify({

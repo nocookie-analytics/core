@@ -5,6 +5,7 @@
     "target": "esnext",
     "module": "esnext",
     "strict": true,
+    "useUnknownInCatchVariables": false,
     "jsx": "preserve",
     "importHelpers": true,
     "moduleResolution": "node",

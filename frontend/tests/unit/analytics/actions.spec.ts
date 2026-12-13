@@ -6,7 +6,7 @@ import { storeOptions } from '@/store';
 import { commitSetActiveDomain } from '@/store/analytics/mutations';
 import { RootState } from '@/store/state';
 import { AnalyticsApi } from '@/generated';
-import { AxiosResponse } from 'axios';
+import { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { expect } from 'chai';
 import { cloneDeep } from 'lodash';
 
@@ -17,7 +17,7 @@ const axiosResponse: AxiosResponse = {
   },
   status: 200,
   statusText: 'OK',
-  config: {},
+  config: { headers: {} } as InternalAxiosRequestConfig,
   headers: {},
 };
 

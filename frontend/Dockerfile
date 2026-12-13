@@ -1,5 +1,5 @@
 # NOTE: Keep steps in this file in sync with the monolith Dockerfile in the root directory
-FROM node:15 as build-stage
+FROM node:22-bookworm-slim AS build-stage
 
 WORKDIR /app
 
@@ -20,7 +20,7 @@ RUN NODE_ENV=production yarn build
 
 
 # Stage 1, based on Nginx, to have only the compiled app, ready for production with Nginx
-FROM nginx:1.19.5
+FROM nginx:1.28-bookworm
 
 COPY --from=build-stage /app/dist/ /usr/share/nginx/html
 
