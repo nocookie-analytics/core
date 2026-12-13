@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import Vuetify from 'vuetify/lib';
+import { mdiDiscord } from './legacy-icons';
 
 Vue.use(Vuetify);
 
@@ -36,7 +37,6 @@ import {
   mdiFileDocumentOutline,
   mdiGithub,
   mdiTwitter,
-  mdiDiscord,
 } from '@mdi/js';
 
 export default new Vuetify({

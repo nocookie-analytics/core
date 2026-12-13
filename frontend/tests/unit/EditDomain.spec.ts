@@ -60,7 +60,7 @@ describe('EditDomain.vue', () => {
     localVue.use(Vuex);
   });
 
-  afterEach(function() {
+  afterEach(function () {
     sinon.restore();
   });
 

@@ -34,8 +34,8 @@ export default class LineChart extends Vue {
       hooks: {
         setSelect: [
           (u: uPlot) => {
-            let min = u.posToVal(u.select.left, 'x');
-            let max = u.posToVal(u.select.left + u.select.width, 'x');
+            const min = u.posToVal(u.select.left, 'x');
+            const max = u.posToVal(u.select.left + u.select.width, 'x');
             const start = new Date(min * 1000);
             const end = new Date(max * 1000);
             this.$router.replace({

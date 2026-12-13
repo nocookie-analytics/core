@@ -16,12 +16,11 @@ import {
   mdiAt,
   mdiCached,
   mdiCellphone,
-  mdiDesktopMac,
   mdiHelpCircleOutline,
-  mdiHomeCurrencyUsd,
   mdiMagnify,
   mdiTablet,
 } from '@mdi/js';
+import { mdiDesktopMac, mdiHomeCurrencyUsd } from '@/plugins/legacy-icons';
 import { Component, Prop, Vue } from 'vue-property-decorator';
 
 const iconMap = {
