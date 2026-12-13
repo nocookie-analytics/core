@@ -1,0 +1,19 @@
+Dockerfile
+  s_a8ee80292efc11::t_9342ebce7d68a6 4,6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "30bef5d13f3d1420069d18372282e4c16314053e",
+  "prompts": {},
+  "sessions": {
+    "s_a8ee80292efc11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5fd2f533-29fd-4cf7-845d-4ce948f8d8a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gaganpreet Arora <me@gaganpreet.in>"
+    }
+  }
+}
