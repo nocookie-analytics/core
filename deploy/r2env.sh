@@ -1,0 +1,9 @@
+# Sourced (from the repo root) by the backup scripts: maps .backup.env onto an rclone remote "r2".
+# .backup.env: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET_NAME, HEALTHCHECKS_URL
+set -a; . ./.backup.env; set +a
+export RCLONE_CONFIG_R2_TYPE=s3 RCLONE_CONFIG_R2_PROVIDER=Cloudflare \
+  RCLONE_CONFIG_R2_ACCESS_KEY_ID="$R2_ACCESS_KEY_ID" \
+  RCLONE_CONFIG_R2_SECRET_ACCESS_KEY="$R2_SECRET_ACCESS_KEY" \
+  RCLONE_CONFIG_R2_ENDPOINT="$R2_ENDPOINT" \
+  RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true \
+  RCLONE_CONFIG_R2_NO_HEAD=true RCLONE_CONFIG=/dev/null

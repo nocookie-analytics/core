@@ -1,167 +1,120 @@
-version: "3.6"
-services:
+# Production stack (what runs on the server). See DEPLOYMENT.md.
+# Local development: docker-compose.override.yml is loaded on top automatically.
+# On the server, .env sets COMPOSE_FILE=docker-compose.yml so the override is never used.
+name: nca
 
-  proxy:
-    image: traefik:v2.2
-    logging:
-      driver: "local"
-      options:
-       max-size: "100k"
-       max-file: "5"
-    networks:
-      - ${TRAEFIK_PUBLIC_NETWORK}
-      - default
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock
+x-logging: &logging
+  logging:
+    driver: json-file
+    options: {max-size: 20m, max-file: "3"}
+
+services:
+  traefik:
+    image: traefik:v3.8
+    restart: unless-stopped
+    <<: *logging
     command:
-      # Enable Docker in Traefik, so that it reads labels from Docker services
-      - --providers.docker
-      # Add a constraint to only use services with the label for this stack
-      # from the env var TRAEFIK_TAG
-      - --providers.docker.constraints=Label(`traefik.constraint-label-stack`, `${TRAEFIK_TAG}`)
-      # Do not expose all Docker services, only the ones explicitly exposed
+      - --providers.docker=true
       - --providers.docker.exposedbydefault=false
-      # Enable Docker Swarm mode
-      - --providers.docker.swarmmode
-      # Enable the access log, with HTTP requests
-      - --accesslog
-      # Enable the Traefik log, for configurations and errors
-      - --log
-      # Enable the Dashboard and API
-      - --api
-      - "--entrypoints.web.address=:80"
-      - "--entryPoints.web.forwardedHeaders.trustedIPs=127.0.0.1/32,10.0.0.0/8"
-    deploy:
-      placement:
-        constraints:
-          - node.role == manager
-      labels:
-        # Enable Traefik for this service, to make it available in the public network
-        - traefik.enable=true
-        # Use the traefik-public network (declared below)
-        - traefik.docker.network=${TRAEFIK_PUBLIC_NETWORK}
-        # Use the custom label "traefik.constraint-label=traefik-public"
-        # This public Traefik will only use services with this label
-        - traefik.constraint-label=${TRAEFIK_PUBLIC_TAG}
-        # traefik-http set up only to use the middleware to redirect to https
-        - traefik.http.middlewares.${STACK_NAME}-https-redirect.redirectscheme.scheme=https
-        - traefik.http.middlewares.${STACK_NAME}-https-redirect.redirectscheme.permanent=true
-        # Handle host with and without "www" to redirect to only one of them
-        # Uses environment variable DOMAIN
-        # To disable www redirection remove the Host() you want to discard, here and
-        # below for HTTPS
-        - traefik.http.routers.${STACK_NAME}-proxy-http.rule=Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)
-        - traefik.http.routers.${STACK_NAME}-proxy-http.entrypoints=http
-        # traefik-https the actual router using HTTPS
-        - traefik.http.routers.${STACK_NAME}-proxy-https.rule=Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)
-        - traefik.http.routers.${STACK_NAME}-proxy-https.entrypoints=https
-        - traefik.http.routers.${STACK_NAME}-proxy-https.tls=true
-        # Use the "le" (Let's Encrypt) resolver created below
-        - traefik.http.routers.${STACK_NAME}-proxy-https.tls.certresolver=le
-        # Define the port inside of the Docker service to use
-        - traefik.http.services.${STACK_NAME}-proxy.loadbalancer.server.port=80
-        # Handle domain with and without "www" to redirect to only one
-        # To disable www redirection remove the next line
-        - traefik.http.middlewares.${STACK_NAME}-www-redirect.redirectregex.regex=^https?://(www.)?(${DOMAIN})/(.*)
-        # Redirect a domain with www to non-www
-        # To disable it remove the next line
-        - traefik.http.middlewares.${STACK_NAME}-www-redirect.redirectregex.replacement=https://${DOMAIN}/$${3}
-        # Redirect a domain without www to www
-        # To enable it remove the previous line and uncomment the next
-        # - traefik.http.middlewares.${STACK_NAME}-www-redirect.redirectregex.replacement=https://www.${DOMAIN}/$${3}
-        # Middleware to redirect www, to disable it remove the next line
-        - traefik.http.routers.${STACK_NAME}-proxy-https.middlewares=${STACK_NAME}-www-redirect
-        # Middleware to redirect www, and redirect HTTP to HTTPS
-        # to disable www redirection remove the section: ${STACK_NAME}-www-redirect,
-        - traefik.http.routers.${STACK_NAME}-proxy-http.middlewares=${STACK_NAME}-www-redirect,${STACK_NAME}-https-redirect
+      - "--providers.docker.constraints=Label(`com.docker.compose.project`, `nca`)"  # ignore other stacks on the host
+      - --providers.docker.network=nca_web
+      - --entrypoints.http.address=:80
+      - --entrypoints.http.http.redirections.entrypoint.to=https
+      - --entrypoints.http.http.redirections.entrypoint.scheme=https
+      - --entrypoints.https.address=:443
+      - --entrypoints.https.http.tls.certresolver=le
+      - --certificatesresolvers.le.acme.email=${ACME_EMAIL:-}
+      - --certificatesresolvers.le.acme.storage=/letsencrypt/acme.json
+      - --certificatesresolvers.le.acme.tlschallenge=true
+      - --log.level=INFO
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    networks: [web]
 
   db:
-    image: timescale/timescaledb:latest-pg12
-    volumes:
-      - app-db-data:/var/lib/postgresql/data/pgdata
-    env_file:
-      - .env
+    image: timescale/timescaledb:2.32.2-pg18
+    restart: unless-stopped
+    <<: *logging
+    shm_size: 256m
     environment:
-      - PGDATA=/var/lib/postgresql/data/pgdata
-    deploy:
-      replicas: ${DB_REPLICAS-1}
-      placement:
-        constraints:
-          - node.labels.${STACK_NAME}.app-db-data == true
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]  # internal network: no internet access, no published ports
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      retries: 5
 
   backend:
-    image: '${DOCKER_IMAGE_BACKEND}:${TAG-latest}'
-    logging:
-      driver: "local"
-      options:
-       max-size: "100k"
-       max-file: "5"
-    env_file:
-      - .env
-    environment:
-      - SERVER_NAME=${DOMAIN}
-      # Allow explicit env var override for tests
-      - SMTP_HOST=${SMTP_HOST}
-    build:
-      context: ./backend
-      cache_from:
-        - '${DOCKER_IMAGE_BACKEND}:${BRANCH_TAG-latest}'
-        - '${DOCKER_IMAGE_BACKEND}:master'
-      args:
-        BUILDKIT_INLINE_CACHE: 1
-        INSTALL_DEV: ${INSTALL_DEV-false}
-    deploy:
-      replicas: 1
-      update_config:
-        parallelism: 1
-        order: start-first
-        failure_action: rollback
-      restart_policy:
-        window: 30s
-        condition: on-failure
-      labels:
-        - traefik.enable=true
-        - traefik.constraint-label-stack=${TRAEFIK_TAG}
-        - traefik.http.routers.${STACK_NAME}-backend-http.rule=PathPrefix(`/api`) || PathPrefix(`/docs`) || PathPrefix(`/redoc`)
-        - traefik.http.services.${STACK_NAME}-backend.loadbalancer.server.port=80
-    volumes:
-      - root-home:/root/
+    image: ghcr.io/nocookie-analytics/nca-backend:${TAG:-dev}
+    restart: unless-stopped
+    <<: *logging
+    env_file: .env
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [web, backend]
+    labels:
+      - traefik.enable=true
+      - "traefik.http.routers.backend.rule=(Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)) && (PathPrefix(`/api`) || PathPrefix(`/docs`) || PathPrefix(`/redoc`))"
+      - traefik.http.routers.backend.entrypoints=https
+      - traefik.http.routers.backend.middlewares=www-redirect@docker
+      - traefik.http.services.backend.loadbalancer.server.port=80
 
   frontend:
-    image: '${DOCKER_IMAGE_FRONTEND}:${TAG-latest}'
-    logging:
-      driver: "local"
-      options:
-       max-size: "100k"
-       max-file: "5"
-    build:
-      cache_from:
-        - '${DOCKER_IMAGE_FRONTEND}:${BRANCH_TAG-latest}'
-        - '${DOCKER_IMAGE_FRONTEND}:master'
-      context: ./frontend
-      args:
-        FRONTEND_ENV: ${FRONTEND_ENV-production}
-        BUILDKIT_INLINE_CACHE: 1
-    deploy:
-      replicas: 1
-      update_config:
-        parallelism: 1
-        order: start-first
-        failure_action: rollback
-      restart_policy:
-        window: 30s
-        condition: on-failure
-      labels:
-        - traefik.enable=true
-        - traefik.constraint-label-stack=${TRAEFIK_TAG}
-        - traefik.http.routers.${STACK_NAME}-frontend-http.rule=PathPrefix(`/`)
-        - traefik.http.services.${STACK_NAME}-frontend.loadbalancer.server.port=80
+    image: ghcr.io/nocookie-analytics/nca-frontend:${TAG:-dev}
+    restart: unless-stopped
+    <<: *logging
+    networks: [web]
+    labels:
+      - traefik.enable=true
+      - "traefik.http.routers.frontend.rule=Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)"
+      - traefik.http.routers.frontend.entrypoints=https
+      - traefik.http.routers.frontend.middlewares=www-redirect@docker
+      - traefik.http.services.frontend.loadbalancer.server.port=80
+      # Shared middlewares (defined here because traefik's own container isn't enabled)
+      - traefik.http.middlewares.www-redirect.redirectregex.regex=^https?://www\.(.+?)/(.*)
+      - traefik.http.middlewares.www-redirect.redirectregex.replacement=https://$${1}/$${2}
+      - traefik.http.middlewares.www-redirect.redirectregex.permanent=false
+      - traefik.http.middlewares.compress.compress=true
 
-volumes:
-  app-db-data:
-  root-home:
+  # Tracker script (latest.js), built outside this repo
+  tracker:
+    image: ghcr.io/nocookie-analytics/nca-tracker:${TRACKER_TAG:-37e82233d421581d314b84427c45d66083e7fedf}
+    restart: unless-stopped
+    <<: *logging
+    networks: [web]
+    labels:
+      - traefik.enable=true
+      - "traefik.http.routers.tracker.rule=(Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)) && (Path(`/latest.js`) || Path(`/latest.js.map`) || Path(`/latest-test.js`) || Path(`/latest-test.map.js`))"
+      - traefik.http.routers.tracker.entrypoints=https
+      - traefik.http.routers.tracker.middlewares=compress@docker
+      - traefik.http.services.tracker.loadbalancer.server.port=80
+
+  # Marketing site, from the gaganpreet/nocookie-analytics-website repo
+  homepage:
+    image: ghcr.io/gaganpreet/nca-website:${HOMEPAGE_TAG:-7aa0f359d6e965d85fa55f940621daf3c6f12d30}
+    restart: unless-stopped
+    <<: *logging
+    networks: [web]
+    labels:
+      - traefik.enable=true
+      - "traefik.http.routers.homepage.rule=(Host(`${DOMAIN}`) || Host(`www.${DOMAIN}`)) && (Path(`/`) || Path(`/about/`) || Path(`/terms/`) || Path(`/contact/`) || Path(`/privacy/`) || Path(`/sitemap.xml`) || Path(`/favicon-32x32.svg`) || PathPrefix(`/css/style.min`) || PathPrefix(`/js/scripts.min`) || PathPrefix(`/assets/`))"
+      - traefik.http.routers.homepage.entrypoints=https
+      - traefik.http.routers.homepage.middlewares=www-redirect@docker,compress@docker
+      - traefik.http.services.homepage.loadbalancer.server.port=80
 
 networks:
-  traefik-public:
-    # Allow setting it to false for testing
-    external: ${TRAEFIK_PUBLIC_NETWORK_IS_EXTERNAL-true}
+  web:
+  backend:
+    internal: true
+
+volumes:
+  pgdata:

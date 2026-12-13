@@ -1,15 +1,12 @@
 #! /usr/bin/env bash
-
-# Exit in case of error
+# Run the backend tests against your running local dev stack (keeps its data).
 set -e
 
-docker-compose down --remove-orphans # Remove possibly previous broken stacks left hanging after an error
-
-if [ $(uname -s) = "Linux" ]; then
+if [ "$(uname -s)" = "Linux" ]; then
     echo "Remove __pycache__ files"
-    sudo find . -type d -name __pycache__ -exec rm -r {} \+
+    find ./backend -type d -name __pycache__ -prune -exec rm -rf {} + 2>/dev/null || sudo find ./backend -type d -name __pycache__ -prune -exec rm -rf {} +
 fi
 
-docker-compose build
-docker-compose up -d
-docker-compose exec -T backend bash /app/tests-start.sh "$@"
+docker compose build backend
+docker compose up -d --wait db backend
+docker compose exec -T backend bash /app/tests-start.sh "$@"

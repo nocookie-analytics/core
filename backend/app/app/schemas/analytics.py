@@ -127,7 +127,12 @@ class PageViewsPerDayStat(BaseModel):
         if settings.USE_TIMESCALEDB:
             interval_text = "1 day" if interval == IntervalType.DAY else "1 hour"
             date_column = func.time_bucket_gapfill(
-                interval_text, Event.timestamp, start.date(), end.date()
+                # Pass full timestamps, not dates: finish is exclusive, so end.date()
+                # (midnight) would drop the current day/hours when they have no data
+                interval_text,
+                Event.timestamp,
+                start,
+                end,
             )
         else:
             # Without timescale db, we can't use the time_bucket_gapfill function
@@ -179,7 +184,10 @@ class AvgMetricPerDayStat(BaseModel):
 
         if settings.USE_TIMESCALEDB:
             date_column = func.time_bucket_gapfill(
-                "1 day", Event.timestamp, start.date(), end.date()
+                "1 day",
+                Event.timestamp,
+                start,
+                end,  # timestamps: see PageViewsPerDayStat
             )
         else:
             # Without timescale db, we can't use the time_bucket_gapfill function

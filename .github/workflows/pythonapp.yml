@@ -9,12 +9,10 @@ jobs:
       matrix:
         use_timescaledb: [false, true]
     runs-on: ubuntu-latest
-    container: docker/compose
 
     env:
       DOMAIN: backend
       SMTP_HOST: ""
-      TRAEFIK_PUBLIC_NETWORK_IS_EXTERNAL: false
       INSTALL_DEV: true
       COMPOSE_DOCKER_CLI_BUILD: 1
       USE_TIMESCALEDB: ${{ matrix.use_timescaledb }}
@@ -25,24 +23,15 @@ jobs:
       DOCKER_IMAGE_FRONTEND_BUILD_STAGE: ghcr.io/nocookie-analytics/nca-frontend-build-stage
 
     steps:
-    - name: Install git
-      run: |
-        apk add --no-cache python3 curl
-
     - uses: actions/checkout@v3
 
     - name: Setup env file and fetch mmdb
       run: |
         mv .env-ci .env
+        echo "USE_TIMESCALEDB=$USE_TIMESCALEDB" >> .env  # the backend container only sees .env
         echo "TAG=$GITHUB_SHA" | sed 's|/|-|g' >> .env
         echo "BRANCH_TAG=$(echo $GITHUB_REF | sed 's|/|-|g')" >> .env
         sh backend/app/scripts/fetch-db-ip.sh
-
-    - name: Create docker stack
-      run: |
-        docker-compose \
-        -f docker-compose.yml \
-        config > docker-stack.yml
 
     - name: Log in to the Container registry
       uses: docker/login-action@v2
@@ -54,7 +43,7 @@ jobs:
     - name: Pull docker cache
       run: |
         export BRANCH_TAG=$(echo "$GITHUB_REF" | sed 's|/|-|g')
-        docker-compose pull db proxy &
+        docker compose -f docker-compose.yml pull -q db &
         docker pull -q $DOCKER_IMAGE_BACKEND:$BRANCH_TAG&
         docker pull -q $DOCKER_IMAGE_FRONTEND:$BRANCH_TAG&
         docker pull -q $DOCKER_IMAGE_BACKEND:refs-heads-master&
@@ -67,9 +56,12 @@ jobs:
       run: |
         export BRANCH_TAG=$(echo "$GITHUB_REF" | sed 's|/|-|g')
         docker build backend/ --progress=plain -t $DOCKER_IMAGE_BACKEND:$GITHUB_SHA --cache-from $DOCKER_IMAGE_BACKEND:$BRANCH_TAG --cache-from $DOCKER_IMAGE_BACKEND:refs-heads-master --build-arg INSTALL_DEV=true &
+        backend=$!
         docker build frontend/ --progress=plain --target build-stage -t $DOCKER_IMAGE_FRONTEND_BUILD_STAGE:$GITHUB_SHA --cache-from $DOCKER_IMAGE_FRONTEND_BUILD_STAGE:$BRANCH_TAG --cache-from $DOCKER_IMAGE_FRONTEND_BUILD_STAGE:refs-heads-master --build-arg INSTALL_DEV=true && \
         docker build frontend/ --progress=plain -t $DOCKER_IMAGE_FRONTEND:$GITHUB_SHA --cache-from $DOCKER_IMAGE_FRONTEND_BUILD_STAGE:$GITHUB_SHA --cache-from $DOCKER_IMAGE_FRONTEND:$BRANCH_TAG --cache-from $DOCKER_IMAGE_FRONTEND:refs-heads-master --build-arg INSTALL_DEV=true &
-        wait
+        frontend=$!
+        # a bare `wait` always succeeds; wait on each build so a failure fails this step
+        wait $backend && wait $frontend
 
     - name: Push docker
       run: |
@@ -86,17 +78,17 @@ jobs:
         docker push $DOCKER_IMAGE_BACKEND:$GITHUB_SHA&
         docker push $DOCKER_IMAGE_FRONTEND:$GITHUB_SHA&
         docker push $DOCKER_IMAGE_FRONTEND_BUILD_STAGE:$GITHUB_SHA&
-        wait
+        for job in $(jobs -p); do wait $job; done
 
     - name: Start docker
       run: |
-        docker-compose -f docker-stack.yml up -d
+        docker compose -f docker-compose.yml up -d --wait db backend
 
     - name: Run tests
       run: |
-        docker-compose -f docker-stack.yml exec -T backend bash /app/tests-start.sh --cov=app --vcr-record=none "$@"
+        docker compose -f docker-compose.yml exec -T backend bash /app/tests-start.sh --cov=app --vcr-record=none "$@"
 
     - name: Log docker status
       if: ${{ always() }}
       run: |
-        docker-compose logs -t
+        docker compose -f docker-compose.yml logs -t

@@ -1,18 +1,9 @@
 #! /usr/bin/env sh
-
-# Exit in case of error
+# Run the backend test suite in a throwaway stack (same images/versions as production).
 set -e
 
-DOMAIN=backend \
-SMTP_HOST="" \
-TRAEFIK_PUBLIC_NETWORK_IS_EXTERNAL=false \
-INSTALL_DEV=true \
-docker-compose \
--f docker-compose.yml \
-config > docker-stack.yml
-
-docker-compose -f docker-stack.yml build --parallel
-docker-compose -f docker-stack.yml down -v --remove-orphans # Remove possibly previous broken stacks left hanging after an error
-docker-compose -f docker-stack.yml up -d
-docker-compose -f docker-stack.yml exec -T backend bash /app/tests-start.sh "$@"
-docker-compose -f docker-stack.yml down -v --remove-orphans
+docker compose down -v --remove-orphans  # clean up anything left over from a broken run
+docker compose build backend
+docker compose up -d --wait db backend
+docker compose exec -T backend bash /app/tests-start.sh "$@"
+docker compose down -v --remove-orphans
