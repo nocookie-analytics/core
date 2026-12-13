@@ -20,7 +20,8 @@ ENV VUE_APP_ENV=${FRONTEND_ENV}
 RUN NODE_ENV=production yarn build
 
 
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8
+# Pinned: newer python3.8 tags bundle httpx/httpcore, which break with the locked h11
+FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8-2022-11-11
 
 WORKDIR /app/
 

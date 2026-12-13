@@ -28,6 +28,7 @@ jobs:
     - name: Setup env file and fetch mmdb
       run: |
         mv .env-ci .env
+        echo "USE_TIMESCALEDB=$USE_TIMESCALEDB" >> .env  # the backend container only sees .env
         echo "TAG=$GITHUB_SHA" | sed 's|/|-|g' >> .env
         echo "BRANCH_TAG=$(echo $GITHUB_REF | sed 's|/|-|g')" >> .env
         sh backend/app/scripts/fetch-db-ip.sh

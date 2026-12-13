@@ -1,5 +1,6 @@
 # NOTE: Keep steps in this file in sync with the monolith Dockerfile in the root directory
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8
+# Pinned: newer python3.8 tags bundle httpx/httpcore, which break with the locked h11
+FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8-2022-11-11
 
 # Allow installing dev dependencies to run tests
 ARG INSTALL_DEV=false
