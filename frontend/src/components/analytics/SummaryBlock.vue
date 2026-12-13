@@ -48,7 +48,6 @@
   </v-container>
 </template>
 
-
 <script lang="ts">
 import { ISummaryBlock } from '@/interfaces';
 import { SummaryStat } from '@/generated';

@@ -4,7 +4,6 @@ import { mdiDiscord } from './legacy-icons';
 
 Vue.use(Vuetify);
 
-
 const appColors = {
   newOrleans: '#edd693',
   lighterNewOrleans: '#fff4d8',

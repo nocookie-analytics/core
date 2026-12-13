@@ -34,7 +34,7 @@ describe('actions', () => {
     commitSetActiveDomain(store, 'domain.com');
   });
 
-  afterEach(function() {
+  afterEach(function () {
     sinon.restore();
   });
 
