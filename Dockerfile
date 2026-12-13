@@ -1,9 +1,9 @@
 # All in one (monolith) Dockerfile, FastAPI serves static assets
 # NOTE: Keep steps in this Dockerfile synced with the individual frontend and backend Dockerfiles
 
-FROM ghcr.io/nocookie-analytics/nca-tracker:main as tracker-build-stage
+FROM ghcr.io/nocookie-analytics/nca-tracker:main AS tracker-build-stage
 
-FROM node:15 as frontend-build-stage
+FROM node:22-bookworm-slim AS frontend-build-stage
 
 WORKDIR /app
 
