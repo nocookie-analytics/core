@@ -1,0 +1,25 @@
+frontend/src/components/analytics/LineChart.vue
+  s_a8ee80292efc11::t_828cbd7a9a81c5 37-38
+frontend/src/sentry.ts
+  s_a8ee80292efc11::t_0a4d8cbc72b3fd 8
+frontend/tests/unit/EditDomain.spec.ts
+  s_a8ee80292efc11::t_fc3a28e46612c3 63
+frontend/tests/unit/analytics/actions.spec.ts
+  s_a8ee80292efc11::t_3d1b5b8d5a7f60 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "a269dd06f288fd6f9639ee91c36d9f8e27f7d37a",
+  "prompts": {},
+  "sessions": {
+    "s_a8ee80292efc11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5fd2f533-29fd-4cf7-845d-4ce948f8d8a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gaganpreet Arora <me@gaganpreet.in>"
+    }
+  }
+}
