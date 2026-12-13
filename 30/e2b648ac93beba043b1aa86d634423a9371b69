@@ -1,0 +1,21 @@
+AGENTS.md
+  s_a8ee80292efc11::t_d3a85e0fd55e8b 1-39
+CLAUDE.md
+  s_a8ee80292efc11::t_51dbbb4283c673 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "30e2b648ac93beba043b1aa86d634423a9371b69",
+  "prompts": {},
+  "sessions": {
+    "s_a8ee80292efc11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5fd2f533-29fd-4cf7-845d-4ce948f8d8a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gaganpreet Arora <me@gaganpreet.in>"
+    }
+  }
+}
