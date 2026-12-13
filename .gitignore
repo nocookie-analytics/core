@@ -124,4 +124,5 @@ pyrightconfig.json
 
 # Production-only files on the server
 .backup.env
+.backup-recipients.txt
 letsencrypt/

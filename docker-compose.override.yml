@@ -1,7 +1,7 @@
 # Local development overrides, loaded automatically by `docker compose up`.
 # Same Traefik and TimescaleDB versions as production; differences:
 #   - backend/frontend are built from source, backend code is mounted with auto-reload
-#   - plain HTTP on port 80 (no Let's Encrypt), Traefik dashboard on :8090
+#   - plain HTTP on port 80 (no Let's Encrypt), Traefik dashboard on :8090 (443 is published but unused)
 #   - Postgres reachable from the host on :5432, Jupyter on :8888
 # Set DOMAIN=localhost in your .env.
 
@@ -17,11 +17,8 @@ services:
       - --api.insecure=true
       - --accesslog=true
       - --log.level=INFO
-    ports: !override
-      - "80:80"
-      - "8090:8080"
-    volumes: !override
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+    ports:
+      - "8090:8080"  # added to production's 80/443
 
   db:
     networks: [backend, web]  # the internal network alone can't publish ports

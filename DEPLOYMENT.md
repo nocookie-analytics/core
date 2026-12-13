@@ -11,6 +11,7 @@ The repo is cloned at `~/nca` as user `nca` (member of the `docker` group). File
 |---|---|
 | `.env` | App settings and secrets (keys as in `.env-ci`), plus the deploy settings below |
 | `.backup.env` | `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `HEALTHCHECKS_URL` |
+| `.backup-recipients.txt` | age public key the backups are encrypted to (`age-keygen -y <key file>`) |
 | `letsencrypt/acme.json` | TLS certificates (Traefik creates it) |
 
 Deploy settings in `.env`:
@@ -42,7 +43,7 @@ docker compose pull && docker compose up -d
 `deploy/backup.sh` runs nightly (systemd `nca-backup.timer`, about 02:30 UTC):
 
 1. `pg_dump` (custom format, zstd), streamed from the db container.
-2. Encrypted with [age](https://age-encryption.org) to the public key in `deploy/backup-recipients.txt`
+2. Encrypted with [age](https://age-encryption.org) to the public key in `.backup-recipients.txt`
    (post-quantum). The private key is not on the server.
 3. Uploaded to the Cloudflare R2 bucket under `backups/`. A bucket lifecycle rule deletes objects after 30 days.
 4. Pings healthchecks.io (`/start`, success, or `/fail`).

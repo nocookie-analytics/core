@@ -28,7 +28,7 @@ db=$(grep '^POSTGRES_DB=' .env | cut -d= -f2-)
 tmp=$(mktemp --tmpdir nca-backup.XXXXXX)
 trap 'rm -f "$tmp"' EXIT
 docker compose exec -T db pg_dump -U "$user" -d "$db" --format=custom --compress=zstd </dev/null \
-    | age --encrypt --recipients-file deploy/backup-recipients.txt > "$tmp"
+    | age --encrypt --recipients-file .backup-recipients.txt > "$tmp"
 
 bytes=$(stat -c %s "$tmp")
 if [ "$bytes" -lt "$MIN_BYTES" ]; then
