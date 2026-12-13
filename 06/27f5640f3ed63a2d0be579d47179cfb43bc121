@@ -1,0 +1,165 @@
+.github/workflows/pre-commit.yml
+  s_a8ee80292efc11::t_760a07abaa8664 13
+.pre-commit-config.yaml
+  s_a8ee80292efc11::t_5c1dbd8027e263 10,15-16,18-19
+DEVELOPMENT.md
+  s_a8ee80292efc11::t_04c013d99aed49 7,54-55,58,61-63,65,421,423,426-427
+Dockerfile
+  s_a8ee80292efc11::t_8a8a036a4ddd98 23,25-31,33,35,37,39,47-49
+backend/.dockerignore
+  s_a8ee80292efc11::t_d78c9a9da9d606 1-5
+backend/.gitignore
+  s_a8ee80292efc11::t_7044aa01b91b93 3-4
+backend/Dockerfile
+  s_a8ee80292efc11::t_3dc5961c29b8c0 2-4,9,13-17,19,21-24,26,29-31
+backend/app/alembic/env.py
+  s_a8ee80292efc11::t_a99f0e2a867873 1,3,5
+backend/app/alembic_helpers.py
+  s_a8ee80292efc11::t_6a65f299fa8606 3-4,10-11
+backend/app/app/api/api_v1/api.py
+  s_a8ee80292efc11::t_d4d57c336b47cb 4-5,7
+backend/app/app/api/api_v1/endpoints/analytics.py
+  s_a8ee80292efc11::t_967acca64457d3 2,9,11,17,22,36
+backend/app/app/api/api_v1/endpoints/billing.py
+  s_a8ee80292efc11::t_582f9d1cb5611a 3,75,107
+backend/app/app/api/api_v1/endpoints/domains.py
+  s_a8ee80292efc11::t_c798c139b8db84 1,12
+backend/app/app/api/api_v1/endpoints/events.py
+  s_a8ee80292efc11::t_40ec39c3c56194 1
+backend/app/app/api/api_v1/endpoints/login.py
+  s_a8ee80292efc11::t_77a693ee66f8fa 13
+backend/app/app/api/api_v1/endpoints/users.py
+  s_a8ee80292efc11::t_3589fd8348f110 1,16
+backend/app/app/api/api_v1/endpoints/utils.py
+  s_a8ee80292efc11::t_bf8b4f51f480b4 2,37
+backend/app/app/api/deps.py
+  s_a8ee80292efc11::t_cd10f0de43ef30 1,3,30,38,69
+backend/app/app/backend_pre_start.py
+  s_a8ee80292efc11::t_2a8d96fb293260 3,25
+backend/app/app/core/config.py
+  s_a8ee80292efc11::t_3c65bad1521673 2,5-6,10-11,16-18,21-39,42-48,52-53,55,64-65,73-101,110
+backend/app/app/core/security.py
+  s_a8ee80292efc11::t_7eccd97a54d7d6 1-2,4-5,13,16,18,26-30,32-35,39
+backend/app/app/crud/__init__.py
+  s_a8ee80292efc11::t_9cd04aa8d1238c 3
+backend/app/app/crud/base.py
+  s_a8ee80292efc11::t_e6cb1b7cb6364c 1,15,26,33,37,61,67,77
+backend/app/app/crud/crud_domain.py
+  s_a8ee80292efc11::t_e7b628ecf9c9df 3,6,11,17,23,36,55-56,97,100,104-105
+backend/app/app/crud/crud_event.py
+  s_a8ee80292efc11::t_2954c9e914ca1a 47,78-80,108,110,116-117,180,217,233
+backend/app/app/crud/crud_user.py
+  s_a8ee80292efc11::t_04112deef04410 2,4,15,33,38,45,68,78,81-83,87-88,91-92
+backend/app/app/db/base_class.py
+  s_a8ee80292efc11::t_cfe8c25d606fe3 3,12-14
+backend/app/app/main.py
+  s_a8ee80292efc11::t_ec259a21901c47 1,3-5,7,9,17,19-43,47-49,82
+backend/app/app/models/__init__.py
+  s_a8ee80292efc11::t_9b9999d117d54e 4
+backend/app/app/models/domain.py
+  s_a8ee80292efc11::t_26c672d9ebf7cb 3-6,12,28
+backend/app/app/models/event.py
+  s_a8ee80292efc11::t_fa8a6acc2c5d96 4,18,22,80-82,85,164
+backend/app/app/models/location.py
+  s_a8ee80292efc11::t_8549d52ee7378e 3
+backend/app/app/models/parsed_ua.py
+  s_a8ee80292efc11::t_70c52169510d24 2,6,23,25,29,37,51,62
+backend/app/app/models/user.py
+  s_a8ee80292efc11::t_d14b32a26a80bf 5,7-9,11
+backend/app/app/schemas/__init__.py
+  s_a8ee80292efc11::t_2d84d3d45d28de 1,3,6
+backend/app/app/schemas/analytics.py
+  s_a8ee80292efc11::t_d40bf0f98b9de9 2,5,8-16,25,59-65,71,80,108,122,130,138-139,181,189,194,245,254,303-304,307-308,325-351
+backend/app/app/schemas/billing.py
+  s_a8ee80292efc11::t_0a9ba2e0e25adf 1,5
+backend/app/app/schemas/domain.py
+  s_a8ee80292efc11::t_aa1d7c173fc8df 1,3,8,28,33
+backend/app/app/schemas/event.py
+  s_a8ee80292efc11::t_78bf5f1225c370 2,4,7,10-11,15,25-26,35-39,64,66-69,73,76-81,88-91,106,108-111,115,117,128,138-142,146,159,169-173,185
+backend/app/app/schemas/token.py
+  s_a8ee80292efc11::t_62f58e06b8901d 10
+backend/app/app/schemas/types.py
+  s_a8ee80292efc11::t_ff4745b2ad27b0 1-11
+backend/app/app/schemas/user.py
+  s_a8ee80292efc11::t_400adb16ba9f44 1,3-4,9-10,12,23,27-30,34-35,41,46-47
+backend/app/app/tests/api/api_v1/test_analytics.py
+  s_a8ee80292efc11::t_44bb96ca0ca2a6 3,6,17-18
+backend/app/app/tests/api/api_v1/test_billing.py
+  s_a8ee80292efc11::t_aafabd85516893 2,13
+backend/app/app/tests/api/api_v1/test_domains.py
+  s_a8ee80292efc11::t_218303e51b1ce3 6-7,27,55,81
+backend/app/app/tests/api/api_v1/test_event.py
+  s_a8ee80292efc11::t_ae7b1de16cc105 4,6-7
+backend/app/app/tests/api/api_v1/test_login.py
+  s_a8ee80292efc11::t_cbd1a4f86b9c44 19
+backend/app/app/tests/api/api_v1/test_users.py
+  s_a8ee80292efc11::t_69137ee3b96704 7,12,23,36,60-64,111
+backend/app/app/tests/conftest.py
+  s_a8ee80292efc11::t_05ae3871523325 4,6,11,15,17-18,25-26,29,42,66,71
+backend/app/app/tests/crud/test_domain.py
+  s_a8ee80292efc11::t_52d146c5c90669 2,8-9,24,114,117
+backend/app/app/tests/crud/test_event.py
+  s_a8ee80292efc11::t_2eb57fde7725c2 2-3,6,8-15,191-192,207-210
+backend/app/app/tests/crud/test_user.py
+  s_a8ee80292efc11::t_fe87782c39ed1c 129-130,134-135
+backend/app/app/tests/schemas/test_analytics.py
+  s_a8ee80292efc11::t_873b3421419ff7 1-2,7,64,96
+backend/app/app/tests/utils/domain.py
+  s_a8ee80292efc11::t_eda7d75aad0480 9
+backend/app/app/tests/utils/event.py
+  s_a8ee80292efc11::t_2d3364e20933ae 6,15-16,37,56
+backend/app/app/tests/utils/user.py
+  s_a8ee80292efc11::t_8edd8beed95d96 13,33
+backend/app/app/tests/utils/utils.py
+  s_a8ee80292efc11::t_8596aff13b72dc 5,23,41
+backend/app/app/tests_pre_start.py
+  s_a8ee80292efc11::t_218df6d8dc57a5 3,25
+backend/app/app/utils/db.py
+  s_a8ee80292efc11::t_dafa0e3a587566 1-4,7,9,13,18,20,26
+backend/app/app/utils/email.py
+  s_a8ee80292efc11::t_73276eee3bc95d 2,4,100
+backend/app/app/utils/geolocation.py
+  s_a8ee80292efc11::t_5a8a30794ac3c1 11
+backend/app/app/utils/passwords.py
+  s_a8ee80292efc11::t_a6b31581a1e058 1-4,8,11-12,18
+backend/app/app/utils/referer_parser.py
+  s_a8ee80292efc11::t_1ffaf04f0a66c9 16-17
+backend/app/app/utils/salt.py
+  s_a8ee80292efc11::t_0aaa25c0bc673a 1-9
+backend/app/app/utils/stripe_helpers.py
+  s_a8ee80292efc11::t_a535c4c7ff0d35 1-3,8,37,55,64,87,96
+backend/app/data/update-geojson.py
+  s_a8ee80292efc11::t_9c79153508c322 2
+backend/app/data/update_geonames.py
+  s_a8ee80292efc11::t_6af6070f3386ba 3-4
+backend/app/pyproject.toml
+  s_a8ee80292efc11::t_6828c34042b58b 1,4-27,29-44,46-47,55-58,60-65,67-74
+backend/app/scripts/format.sh
+  s_a8ee80292efc11::t_1e28360519c215 4-5
+backend/app/scripts/lint.sh
+  s_a8ee80292efc11::t_84101aea511eb5 2,4-5
+backend/app/shell.py
+  s_a8ee80292efc11::t_345d6afcae40f1 3-5
+backend/app/uv.lock
+  s_a8ee80292efc11::t_65b1a73cf06cd6 1-4,6-12,16-71,73-83,87-97,100-106,109-115,117-128,131-156,158-173,175-215,218,220-228,231-291,294-300,303-309,313-356,360-365,368-427,431-436,440-445,449-488,491-497,501-506,510-519,523-533,536-542,546-560,563-601,603-614,618-628,631-637,640-650,653-684,687-700,703-709,712-771,774-780,784-789,793-810,813-822,825-834,837-846,849-888,892-900,904-943,947-955,959-987,991-1039,1043-1068,1072-1077,1080-1089,1091-1101,1105-1110,1114-1119,1123-1128,1132-1140,1143-1149,1152-1161,1164-1204,1207-1226,1229-1238,1240-1243,1246-1261,1265-1270,1273-1279,1282-1288,1291-1303,1306-1345,1348-1360,1363-1369,1372-1378,1382-1394,1398-1408,1413-1421,1425-1433,1436-1442,1446-1451,1455-1477,1481-1492,1495-1517,1521-1530,1534-1539,1543-1548,1552-1580,1583-1594,1596-1606,1610-1619,1623-1628,1631-1637,1640-1646,1649-1658,1660-1667,1670-1679,1682-1688,1692-1700,1703-1708,1710-1717,1722-1729,1733-1742,1744-1752,1754-1772,1776-1785,1787-1824,1828-1901,1905-1932,1936-1980
+backend/start-reload.sh
+  s_a8ee80292efc11::t_5f22fbfbbbe85d 1-6
+backend/start.sh
+  s_a8ee80292efc11::t_ebd5a66a88a9ff 1-6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0627f5640f3ed63a2d0be579d47179cfb43bc121",
+  "prompts": {},
+  "sessions": {
+    "s_a8ee80292efc11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5fd2f533-29fd-4cf7-845d-4ce948f8d8a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gaganpreet Arora <me@gaganpreet.in>"
+    }
+  }
+}
