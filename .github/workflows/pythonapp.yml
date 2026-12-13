@@ -9,12 +9,10 @@ jobs:
       matrix:
         use_timescaledb: [false, true]
     runs-on: ubuntu-latest
-    container: docker/compose
 
     env:
       DOMAIN: backend
       SMTP_HOST: ""
-      TRAEFIK_PUBLIC_NETWORK_IS_EXTERNAL: false
       INSTALL_DEV: true
       COMPOSE_DOCKER_CLI_BUILD: 1
       USE_TIMESCALEDB: ${{ matrix.use_timescaledb }}
@@ -25,10 +23,6 @@ jobs:
       DOCKER_IMAGE_FRONTEND_BUILD_STAGE: ghcr.io/nocookie-analytics/nca-frontend-build-stage
 
     steps:
-    - name: Install git
-      run: |
-        apk add --no-cache python3 curl
-
     - uses: actions/checkout@v3
 
     - name: Setup env file and fetch mmdb
@@ -37,12 +31,6 @@ jobs:
         echo "TAG=$GITHUB_SHA" | sed 's|/|-|g' >> .env
         echo "BRANCH_TAG=$(echo $GITHUB_REF | sed 's|/|-|g')" >> .env
         sh backend/app/scripts/fetch-db-ip.sh
-
-    - name: Create docker stack
-      run: |
-        docker-compose \
-        -f docker-compose.yml \
-        config > docker-stack.yml
 
     - name: Log in to the Container registry
       uses: docker/login-action@v2
@@ -54,7 +42,7 @@ jobs:
     - name: Pull docker cache
       run: |
         export BRANCH_TAG=$(echo "$GITHUB_REF" | sed 's|/|-|g')
-        docker-compose pull db proxy &
+        docker compose -f docker-compose.yml pull -q db &
         docker pull -q $DOCKER_IMAGE_BACKEND:$BRANCH_TAG&
         docker pull -q $DOCKER_IMAGE_FRONTEND:$BRANCH_TAG&
         docker pull -q $DOCKER_IMAGE_BACKEND:refs-heads-master&
@@ -90,13 +78,13 @@ jobs:
 
     - name: Start docker
       run: |
-        docker-compose -f docker-stack.yml up -d
+        docker compose -f docker-compose.yml up -d --wait db backend
 
     - name: Run tests
       run: |
-        docker-compose -f docker-stack.yml exec -T backend bash /app/tests-start.sh --cov=app --vcr-record=none "$@"
+        docker compose -f docker-compose.yml exec -T backend bash /app/tests-start.sh --cov=app --vcr-record=none "$@"
 
     - name: Log docker status
       if: ${{ always() }}
       run: |
-        docker-compose logs -t
+        docker compose -f docker-compose.yml logs -t

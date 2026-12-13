@@ -1,0 +1,12 @@
+[Unit]
+Description=NCA database backup to R2
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+User=nca
+Group=nca
+ExecStart=/home/nca/nca/deploy/backup.sh
+Nice=10
+IOSchedulingClass=idle

@@ -121,3 +121,7 @@ docker-stack.yml
 .vim
 pyrightconfig.json
 *.mmdb
+
+# Production-only files on the server
+.backup.env
+letsencrypt/
