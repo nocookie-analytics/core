@@ -1,0 +1,19 @@
+backend/app/app/schemas/analytics.py
+  s_a8ee80292efc11::t_57336e59de21df 132-135,187-190
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7cc7bf4b659d12f727ca1664c8e719007f28790e",
+  "prompts": {},
+  "sessions": {
+    "s_a8ee80292efc11": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5fd2f533-29fd-4cf7-845d-4ce948f8d8a6",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Gaganpreet Arora <me@gaganpreet.in>"
+    }
+  }
+}
